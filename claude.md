@@ -52,7 +52,7 @@ Players start with minimal gear (tin pan, shovel) and upgrade over time.
 
 \- \[x] 3. Autoloads: GameState, Inventory, EventBus
 
-\- \[ ] 4. Deposit grid and debug overlay
+\- \[x] 4. Deposit grid and debug overlay
 
 \- \[ ] 5. Dig action with stamina
 

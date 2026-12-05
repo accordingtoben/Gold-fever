@@ -1,3 +1,4 @@
+class_name WorldMap
 extends TileMapLayer
 ## Generates the overworld: grass with a meandering river running north to
 ## south, edged by sandy banks. Water blocks movement; the map edge is walled.
@@ -19,6 +20,9 @@ const WALL_THICKNESS: float = 64.0
 var width: int = 0
 var height: int = 0
 var tile_px: int = 0
+## The seed actually used (random if map.json says 0). Other generators,
+## such as the deposit grid, derive their seeds from this.
+var map_seed: int = 0
 
 ## Terrain per cell, indexed y * width + x.
 var _terrain: PackedByteArray = PackedByteArray()
@@ -30,20 +34,26 @@ func _ready() -> void:
 	height = int(data["height"])
 	tile_px = int(data["tile_size"])
 
-	var rng := RandomNumberGenerator.new()
-	var map_seed: int = int(data["seed"])
+	map_seed = int(data["seed"])
 	if map_seed == 0:
-		rng.randomize()
-	else:
-		rng.seed = map_seed
+		map_seed = randi_range(1, 2_000_000_000)
+	print("Map seed: %d (put this in data/map.json to replay this map)" % map_seed)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = map_seed
 
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	tile_set = _build_tileset(rng)
 	_generate_terrain(data, rng)
 	_paint()
 	_build_edge_walls()
-	# Deferred so the player has connected to EventBus (its _ready runs after ours).
-	_request_player_spawn.call_deferred()
+	# Deferred so listeners (deposits, player) have connected to EventBus;
+	# their _ready runs after ours.
+	_announce_ready.call_deferred()
+
+
+func _announce_ready() -> void:
+	EventBus.map_generated.emit(self)
+	_request_player_spawn()
 
 
 # --- Public queries (used by later systems: deposits, digging, panning) ---

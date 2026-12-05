@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## Temporary on-screen readout of GameState/Inventory, updated only through
 ## EventBus signals, plus debug keys to poke the autoloads:
-##   F1 = +1 g gold   F2 = sell 1 g for $10   F3 = next day   F4 = new game
+##   F1 = +1 g gold   F2 = sell 1 g for $10   F3 = next day   F4 = new game   F6 = deposit overlay (DepositGrid)
 ## Replace with the real HUD later.
 
 var _money: int = 0
@@ -71,6 +71,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _refresh() -> void:
-	_label.text = "Day %d   $%d   Gold %.1f g\nTools: %s\n[F1 +gold  F2 sell  F3 next day  F4 new game]" % [
+	_label.text = "Day %d   $%d   Gold %.1f g\nTools: %s\n[F1 +gold  F2 sell  F3 next day  F4 new game  F6 deposits]" % [
 		_day, _money, _gold, ", ".join(PackedStringArray(_tools))
 	]

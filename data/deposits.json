@@ -1,0 +1,12 @@
+{
+	"noise_frequency": 0.09,
+	"noise_weight": 0.35,
+	"river_weight": 0.5,
+	"river_falloff": 3.0,
+	"quartz_vein_count": 3,
+	"quartz_vein_length_min": 8.0,
+	"quartz_vein_length_max": 20.0,
+	"quartz_weight": 0.55,
+	"quartz_falloff": 2.0,
+	"rarity_exponent": 2.0
+}

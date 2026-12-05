@@ -9,6 +9,9 @@ extends Node
 ## inside `world_bounds`.
 signal player_spawn_requested(world_position: Vector2, world_bounds: Rect2)
 
+## The map finished generating; listeners can query its terrain.
+signal map_generated(map: WorldMap)
+
 ## GameState / Inventory were reset to new-game values.
 signal new_game_started
 
