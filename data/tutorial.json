@@ -9,7 +9,11 @@
 			"complete_on": ["dug"]
 		},
 		{
-			"text": "Paydirt hides its gold until you pan it. Stand right at the water's edge and press Q. Hold Space to tilt the pan, but keep the bar under the white line or gold spills out!",
+			"text": "Panning every bucket takes a while. Dig another bucket or two, then stand at the water's edge and press C to classify: your buckets get screened down into one pan load. It loses a little gold and costs some stamina.",
+			"complete_on": ["classified"]
+		},
+		{
+			"text": "Pan loads (and buckets) hide their gold until you pan them. Stand right at the water's edge and press Q; pan loads get panned first. Hold Space to tilt the pan, but keep the bar under the white line or gold spills out!",
 			"complete_on": ["panned"]
 		},
 		{

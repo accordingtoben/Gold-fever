@@ -1,17 +1,13 @@
 extends CanvasLayer
 ## Handles panning. When the player asks to pan (EventBus.pan_requested),
 ## checks the rules (a pan, paydirt, standing at the water's edge), takes
-## one bucket of paydirt, and runs the PanningMinigame on screen. The share
-## of the bucket's hidden gold that survives the minigame goes to Inventory.
+## one classified pan load if there is one (see ClassifyingSystem), otherwise
+## one raw bucket of paydirt, and runs the PanningMinigame on screen. The
+## share of its hidden gold that survives the minigame goes to Inventory.
 ## Rules and base numbers live in res://data/panning.json; a better pan
 ## (data/tools.json) raises the safe line and cuts gold losses.
 
 const DATA_PATH: String = "res://data/panning.json"
-const NEIGHBOURS: Array[Vector2i] = [
-	Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1),
-	Vector2i(-1, 0), Vector2i(0, 0), Vector2i(1, 0),
-	Vector2i(-1, 1), Vector2i(0, 1), Vector2i(1, 1),
-]
 
 var _data: Dictionary = {}
 var _required_kind: String = ""
@@ -35,14 +31,17 @@ func _on_pan_requested(world_position: Vector2) -> void:
 	if not ToolCatalog.has_kind(tools, _required_kind):
 		EventBus.pan_failed.emit("You need a %s to pan." % _required_kind)
 		return
-	if Inventory.get_paydirt_count() == 0:
+	if Inventory.get_pan_load_count() == 0 and Inventory.get_paydirt_count() == 0:
 		EventBus.pan_failed.emit("No paydirt to pan. Dig some first (Space).")
 		return
-	if not _is_at_water(_map.world_to_cell(world_position)):
+	if not _map.is_near_water(_map.world_to_cell(world_position)):
 		EventBus.pan_failed.emit("Stand at the water's edge to pan.")
 		return
 
-	_bucket_grams = Inventory.take_paydirt()
+	if Inventory.get_pan_load_count() > 0:
+		_bucket_grams = Inventory.take_pan_load()
+	else:
+		_bucket_grams = Inventory.take_paydirt()
 	_active = PanningMinigame.new()
 	_active.setup(_with_tool_stats(tools), _bucket_grams)
 	_active.finished.connect(_on_minigame_finished)
@@ -68,10 +67,3 @@ func _with_tool_stats(tools: Array[String]) -> Dictionary:
 	d["ambient_loss_per_second"] = float(d["ambient_loss_per_second"]) * ToolCatalog.multiplier(tools, "ambient_loss_multiplier")
 	return d
 
-
-## True if the cell or any of its 8 neighbours is water.
-func _is_at_water(cell: Vector2i) -> bool:
-	for offset: Vector2i in NEIGHBOURS:
-		if _map.is_water(cell + offset):
-			return true
-	return false

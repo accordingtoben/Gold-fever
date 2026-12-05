@@ -106,6 +106,15 @@ func is_water(cell: Vector2i) -> bool:
 	return get_terrain(cell) == Terrain.WATER
 
 
+## True if `cell` or any of its 8 neighbours is water (the water's edge).
+func is_near_water(cell: Vector2i) -> bool:
+	for y: int in range(-1, 2):
+		for x: int in range(-1, 2):
+			if is_water(cell + Vector2i(x, y)):
+				return true
+	return false
+
+
 ## Only open ground (grass and riverbank) can be dug; not town or water.
 func is_diggable(cell: Vector2i) -> bool:
 	var t: int = get_terrain(cell)

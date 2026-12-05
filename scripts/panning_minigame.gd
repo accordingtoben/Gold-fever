@@ -115,7 +115,7 @@ func _draw() -> void:
 	if _done:
 		var kept: int = roundi(_gold * 100.0)
 		_text(font, center + Vector2(0, -12), "You recover %.2f g of gold" % (_bucket_grams * _gold), COLOR_GOLD)
-		_text(font, center + Vector2(0, 16), "(kept %d%% of the gold in the bucket)" % kept, Color.WHITE)
+		_text(font, center + Vector2(0, 16), "(kept %d%% of the gold in the pan)" % kept, Color.WHITE)
 		return
 
 	_text(font, panel.position + Vector2(PANEL_SIZE.x / 2.0, 26), "Hold SPACE to tilt the pan and wash out the gravel.", Color.WHITE)

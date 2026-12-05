@@ -47,6 +47,13 @@
 		"description": "Spot fine colour in a soil sample: readings are much more accurate.",
 		"stats": { "sample_noise_multiplier": 0.4 }
 	},
+	"fine_mesh_classifier": {
+		"name": "Fine-mesh classifier",
+		"kind": "classifier",
+		"price": 70,
+		"description": "A bigger screen: classify 2 more buckets into each pan.",
+		"stats": { "classify_buckets_bonus": 2 }
+	},
 	"extra_buckets": {
 		"name": "Extra buckets",
 		"kind": "buckets",

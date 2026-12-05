@@ -207,6 +207,22 @@ def swish():
     return gain(mix(gain(hiss, 1.6), mix(*drops), gain(ring, 0.04)), 0.6)
 
 
+def rattle():
+    """Gravel shaken through a screen into water: a few soft shakes of
+    gritty clatter, settling into a wet slosh."""
+    shakes = []
+    for k in range(4):
+        start = 0.16 * k
+        grit = envelope(lowpass(noise(0.14), 0.45), 0.01, 2.2)
+        clicks = mix(*[
+            concat(silence(rng.uniform(0.0, 0.11)), envelope(tone(rng.uniform(1800, 3200), 0.012), 0.001, 2))
+            for _ in range(6)
+        ])
+        shakes.append(concat(silence(start), gain(mix(gain(grit, 0.6), gain(clicks, 0.25)), 1.0 - 0.15 * k)))
+    slosh = concat(silence(0.45), envelope(lowpass(lowpass(noise(0.4), 0.12), 0.3), 0.05, 1.8))
+    return gain(mix(mix(*shakes), gain(slosh, 1.2)), 0.5)
+
+
 def ambience_river(seconds=6.0):
     """Seamless loop: soft brown-ish noise, crossfaded end-to-start."""
     n = int(RATE * seconds)
@@ -232,4 +248,5 @@ if __name__ == "__main__":
     write("morning.wav", morning())
     write("collapse.wav", collapse())
     write("ambience_river.wav", ambience_river())
-    write("swish.wav", swish())  # keep last so the other sounds don't change
+    write("swish.wav", swish())
+    write("rattle.wav", rattle())  # new sounds go last so the others don't change

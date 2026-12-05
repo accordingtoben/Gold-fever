@@ -1,6 +1,7 @@
 extends Node
-## What the player is carrying: gold (in grams), owned tools, and buckets of
-## paydirt. Each bucket hides how many grams of gold it holds until panned.
+## What the player is carrying: gold (in grams), owned tools, buckets of
+## paydirt, and pan loads (several buckets classified down into one pan).
+## Each bucket or pan load hides how many grams of gold it holds until panned.
 ## Every change is announced on EventBus.
 
 var gold_grams: float = 0.0
@@ -10,6 +11,9 @@ var _base_paydirt_capacity: int = 0
 var _tools: Array[String] = []
 ## Hidden gold content (grams) of each carried bucket of paydirt.
 var _paydirt: PackedFloat32Array = PackedFloat32Array()
+## Hidden gold content (grams) of each classified pan load. These are small
+## and don't count against bucket capacity.
+var _pan_loads: PackedFloat32Array = PackedFloat32Array()
 
 
 func _ready() -> void:
@@ -21,6 +25,8 @@ func new_game(data: Dictionary) -> void:
 	gold_grams = float(data["starting_gold_grams"])
 	_base_paydirt_capacity = int(data["paydirt_capacity"])
 	_paydirt.clear()
+	_pan_loads.clear()
+	EventBus.pan_loads_changed.emit(0)
 	_tools.clear()
 	for tool_id: Variant in data["starting_tools"]:
 		_tools.append(str(tool_id))
@@ -41,6 +47,7 @@ func save_state() -> Dictionary:
 		"base_paydirt_capacity": _base_paydirt_capacity,
 		"tools": _tools.duplicate(),
 		"paydirt": _paydirt.duplicate(),
+		"pan_loads": _pan_loads.duplicate(),
 	}
 
 
@@ -51,6 +58,8 @@ func load_state(data: Dictionary) -> void:
 	for tool_id: Variant in data["tools"]:
 		_tools.append(str(tool_id))
 	_paydirt = PackedFloat32Array(data["paydirt"])
+	_pan_loads = PackedFloat32Array(data.get("pan_loads", [])) # older saves have none
+	EventBus.pan_loads_changed.emit(_pan_loads.size())
 	EventBus.gold_changed.emit(gold_grams)
 	EventBus.tools_changed.emit(get_tools())
 	_update_capacity()
@@ -108,6 +117,41 @@ func take_paydirt() -> float:
 	var grams: float = _paydirt[0]
 	_paydirt.remove_at(0)
 	EventBus.paydirt_changed.emit(get_paydirt_count(), paydirt_capacity)
+	return grams
+
+
+# --- Pan loads (classified paydirt) ---
+
+func get_pan_load_count() -> int:
+	return _pan_loads.size()
+
+
+## Takes up to `buckets` of the oldest paydirt and returns their combined
+## hidden gold, or -1.0 if there's no paydirt. Pair with add_pan_load().
+func take_paydirt_for_classifying(buckets: int) -> float:
+	if _paydirt.is_empty():
+		return -1.0
+	var grams: float = 0.0
+	for i: int in mini(buckets, _paydirt.size()):
+		grams += _paydirt[0]
+		_paydirt.remove_at(0)
+	EventBus.paydirt_changed.emit(get_paydirt_count(), paydirt_capacity)
+	return grams
+
+
+func add_pan_load(grams: float) -> void:
+	_pan_loads.append(maxf(grams, 0.0))
+	EventBus.pan_loads_changed.emit(_pan_loads.size())
+
+
+## Removes the oldest pan load and returns its hidden gold (grams),
+## or -1.0 if there are none.
+func take_pan_load() -> float:
+	if _pan_loads.is_empty():
+		return -1.0
+	var grams: float = _pan_loads[0]
+	_pan_loads.remove_at(0)
+	EventBus.pan_loads_changed.emit(_pan_loads.size())
 	return grams
 
 

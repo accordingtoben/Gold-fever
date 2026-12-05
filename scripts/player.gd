@@ -1,7 +1,7 @@
 extends CharacterBody2D
 ## Top-down player: 8-direction movement with acceleration/friction,
 ## and a smoothed follow camera (child node "Camera2D").
-## Sends dig/pan/sample/interact requests on EventBus; stands still while a
+## Sends dig/classify/pan/sample/interact requests on EventBus; stands still while a
 ## minigame or shop window is open.
 ## Tuning values are loaded from res://data/player.json.
 
@@ -58,6 +58,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("dig"):
 		EventBus.dig_requested.emit(global_position)
+	elif event.is_action_pressed("classify"):
+		EventBus.classify_requested.emit(global_position)
 	elif event.is_action_pressed("pan"):
 		EventBus.pan_requested.emit(global_position)
 	elif event.is_action_pressed("sample"):
@@ -97,7 +99,7 @@ func load_state(data: Dictionary) -> void:
 
 ## Registers default keys for any action not already defined in
 ## Project Settings > Input Map (rebinding there takes precedence):
-## WASD/arrows move, Space dig, Q pan, R soil sample, E interact (shops),
+## WASD/arrows move, Space dig, C classify, Q pan, R soil sample, E interact (shops),
 ## Space tilts the pan in the minigame, H skips the tutorial, M mutes sound,
 ## Esc opens the pause menu.
 func _ensure_input_actions() -> void:
@@ -111,6 +113,7 @@ func _ensure_input_actions() -> void:
 		"pan_tilt": [KEY_SPACE],
 		"interact": [KEY_E],
 		"sample": [KEY_R],
+		"classify": [KEY_C],
 		"skip_tutorial": [KEY_H],
 		"mute": [KEY_M],
 		"pause_menu": [KEY_ESCAPE],

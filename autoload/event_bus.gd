@@ -44,6 +44,15 @@ signal dug(cell: Vector2i)
 ## A dig was refused; `reason` is player-facing text.
 signal dig_failed(reason: String)
 
+## The player pressed classify (C) while standing at `world_position`.
+signal classify_requested(world_position: Vector2)
+## `buckets` of paydirt were screened down into one pan load of concentrate.
+signal classified(buckets: int)
+## A classify was refused; `reason` is player-facing text.
+signal classify_failed(reason: String)
+## Number of classified pan loads carried changed.
+signal pan_loads_changed(count: int)
+
 ## The player pressed pan while standing at `world_position`.
 signal pan_requested(world_position: Vector2)
 ## A pan was accepted and the minigame opened.
