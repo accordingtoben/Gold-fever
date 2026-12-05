@@ -1,15 +1,33 @@
 extends CharacterBody2D
 ## Top-down player: 8-direction movement with acceleration/friction,
-## and a smoothed follow camera (child node "Camera2D").
+## a smoothed follow camera (child node "Camera2D"), and the miner sprite
+## (child node "Sprite2D" showing assets/sprites/miner.png), which faces the
+## way you walk and plays a walk cycle while moving.
 ## Sends dig/classify/pan/sample/interact requests on EventBus; stands still while a
 ## minigame or shop window is open.
 ## Tuning values are loaded from res://data/player.json.
 
 const DATA_PATH: String = "res://data/player.json"
 
+## Layout of miner.png (see assets/sprites/generate_miner.py).
+const SHEET_COLUMNS: int = 3
+const SHEET_ROWS: int = 4
+const ROW_DOWN: int = 0
+const ROW_LEFT: int = 1
+const ROW_RIGHT: int = 2
+const ROW_UP: int = 3
+## Columns to step through while walking: left foot, stand, right foot, stand.
+const WALK_CYCLE: Array[int] = [1, 0, 2, 0]
+## Lifts the sprite so the boots, not the middle, sit on the player's spot.
+const SPRITE_OFFSET: Vector2 = Vector2(0, -4)
+## Slower than this (pixels/second) counts as standing still.
+const WALK_MIN_SPEED: float = 10.0
+
 var move_speed: float = 0.0
 var acceleration: float = 0.0
 var friction: float = 0.0
+var walk_fps: float = 0.0
+var _walk_time: float = 0.0
 
 ## Last non-zero direction moved; later steps use this for dig/pan targeting.
 var facing: Vector2 = Vector2.DOWN
@@ -18,6 +36,7 @@ var facing: Vector2 = Vector2.DOWN
 var _busy: bool = false
 
 @onready var camera: Camera2D = $Camera2D
+@onready var sprite: Sprite2D = $Sprite2D
 
 
 func _ready() -> void:
@@ -30,6 +49,12 @@ func _ready() -> void:
 	move_speed = float(data["move_speed"])
 	acceleration = float(data["acceleration"])
 	friction = float(data["friction"])
+	walk_fps = float(data["walk_frames_per_second"])
+
+	sprite.hframes = SHEET_COLUMNS
+	sprite.vframes = SHEET_ROWS
+	sprite.offset = SPRITE_OFFSET
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST # crisp pixels
 
 	var zoom: float = float(data["camera_zoom"])
 	camera.zoom = Vector2(zoom, zoom)
@@ -51,6 +76,25 @@ func _physics_process(delta: float) -> void:
 		velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
 
 	move_and_slide()
+	_animate(delta)
+
+
+## Picks the sprite row from the facing direction and steps the walk cycle
+## while moving; stands still on the "stand" frame otherwise.
+func _animate(delta: float) -> void:
+	var row: int
+	if absf(facing.x) > absf(facing.y):
+		row = ROW_LEFT if facing.x < 0.0 else ROW_RIGHT
+	else:
+		row = ROW_UP if facing.y < 0.0 else ROW_DOWN
+
+	var column: int = 0
+	if velocity.length() > WALK_MIN_SPEED:
+		_walk_time += delta
+		column = WALK_CYCLE[floori(_walk_time * walk_fps) % WALK_CYCLE.size()]
+	else:
+		_walk_time = 0.0
+	sprite.frame_coords = Vector2i(column, row)
 
 
 func _unhandled_input(event: InputEvent) -> void:
