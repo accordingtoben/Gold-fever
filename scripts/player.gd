@@ -15,6 +15,11 @@ var facing: Vector2 = Vector2.DOWN
 @onready var camera: Camera2D = $Camera2D
 
 
+func _enter_tree() -> void:
+	# Joined here (not _ready) so the map can find us during its own setup.
+	add_to_group("player")
+
+
 func _ready() -> void:
 	_ensure_input_actions()
 	var data: Dictionary = _load_data()
@@ -40,6 +45,16 @@ func _physics_process(delta: float) -> void:
 		velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
 
 	move_and_slide()
+
+
+## Keeps the camera inside the map and snaps it to the player's current
+## position (so it doesn't glide in from the origin after a teleport).
+func set_camera_limits(world_rect: Rect2) -> void:
+	camera.limit_left = int(world_rect.position.x)
+	camera.limit_top = int(world_rect.position.y)
+	camera.limit_right = int(world_rect.end.x)
+	camera.limit_bottom = int(world_rect.end.y)
+	camera.reset_smoothing()
 
 
 func _load_data() -> Dictionary:

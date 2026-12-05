@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://cia67sijxj73e"]
 
-[ext_resource type="Script" uid="uid://j8dujlodd182" path="res://scripts/debug_grid.gd" id="1_0wfyh"]
+[ext_resource type="Script" uid="uid://cfemy6hajq433" path="res://scripts/map.gd" id="1_0wfyh"]
 [ext_resource type="PackedScene" uid="uid://o3ctrj3utcsh" path="res://scenes/player.tscn" id="2_sugp2"]
 
 [node name="Main" type="Node2D" unique_id=1732344502]
 
-[node name="DebugGrid" type="Node2D" parent="." unique_id=931516271]
+[node name="Map" type="TileMapLayer" parent="." unique_id=172385391]
 script = ExtResource("1_0wfyh")
 
 [node name="Player" parent="." unique_id=972624214 instance=ExtResource("2_sugp2")]

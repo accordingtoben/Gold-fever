@@ -48,7 +48,7 @@ Players start with minimal gear (tin pan, shovel) and upgrade over time.
 
 \- \[x] 1. Player movement and camera
 
-\- \[ ] 2. Tilemap map with a river
+\- \[x] 2. Tilemap map with a river
 
 \- \[ ] 3. Autoloads: GameState, Inventory, EventBus
 

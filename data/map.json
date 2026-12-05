@@ -1,0 +1,12 @@
+{
+	"width": 80,
+	"height": 60,
+	"tile_size": 32,
+	"seed": 0,
+	"river_width_min": 3.0,
+	"river_width_max": 6.0,
+	"bank_width": 1.5,
+	"meander_amplitude": 10.0,
+	"meander_frequency": 0.08,
+	"wobble": 3.0
+}
