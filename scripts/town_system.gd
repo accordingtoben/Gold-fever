@@ -3,7 +3,8 @@ extends CanvasLayer
 ## window (built in code; Esc or Leave closes it):
 ##   Assay office: sell all carried gold at today's price, minus the fee.
 ##   General store: buy tool upgrades (data/tools.json), or rest until
-##   tomorrow (restores stamina; costs lodging, or free in the stable if broke).
+##   tomorrow (restores stamina; costs lodging, or free in the stable if
+##   broke). Resting autosaves.
 ## Prices and fees live in res://data/economy.json and res://data/tools.json.
 
 const PANEL_WIDTH: float = 420.0
@@ -152,8 +153,9 @@ func _rest(cost: int) -> void:
 	if cost > 0 and not GameState.spend_money(cost):
 		return
 	GameState.advance_day()
-	EventBus.message.emit("You wake rested. Day %d, gold at $%.2f/g." % [GameState.day, GameState.gold_price])
 	_close()
+	EventBus.save_requested.emit()
+	EventBus.message.emit("You wake rested. Day %d, gold at $%.2f/g. (Saved.)" % [GameState.day, GameState.gold_price])
 
 
 # --- UI helpers ---

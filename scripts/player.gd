@@ -21,6 +21,7 @@ var _busy: bool = false
 
 
 func _ready() -> void:
+	add_to_group("saveable")
 	_ensure_input_actions()
 	EventBus.player_spawn_requested.connect(_on_spawn_requested)
 	EventBus.modal_opened.connect(func() -> void: _busy = true)
@@ -74,6 +75,23 @@ func _on_spawn_requested(world_position: Vector2, world_bounds: Rect2) -> void:
 	camera.limit_top = int(world_bounds.position.y)
 	camera.limit_right = int(world_bounds.end.x)
 	camera.limit_bottom = int(world_bounds.end.y)
+	camera.reset_smoothing()
+
+
+# --- Save / load (see SaveGame) ---
+
+func save_key() -> String:
+	return "player"
+
+
+func save_state() -> Dictionary:
+	return { "position": global_position, "facing": facing }
+
+
+func load_state(data: Dictionary) -> void:
+	global_position = data["position"]
+	facing = data.get("facing", Vector2.DOWN)
+	velocity = Vector2.ZERO
 	camera.reset_smoothing()
 
 

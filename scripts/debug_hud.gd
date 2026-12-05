@@ -2,7 +2,8 @@ extends CanvasLayer
 ## Temporary on-screen readout of GameState/Inventory, updated only through
 ## EventBus signals, plus debug keys to poke the autoloads:
 ##   F1 = +1 g gold   F2 = +$50   F3 = next day (restores stamina, moves price)
-##   F4 = new game    F6 = deposit overlay (DepositGrid)
+##   F4 = new game (fresh world)   F6 = deposit overlay (DepositGrid)
+##   F9 = save   F10 = load
 ## Replace with the real HUD later.
 
 const MESSAGE_SECONDS: float = 2.5
@@ -138,7 +139,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_F3:
 			GameState.advance_day()
 		KEY_F4:
-			GameState.new_game()
+			SaveGame.new_game()
+		KEY_F9:
+			SaveGame.save_game()
+		KEY_F10:
+			SaveGame.load_game()
 
 
 func _refresh() -> void:
@@ -148,7 +153,7 @@ func _refresh() -> void:
 			roundi(_stamina), roundi(_stamina_max), _buckets, _bucket_capacity
 		],
 		"Tools: %s" % ", ".join(_tool_names()),
-		"[Space dig  R sample  Q pan (at water)  E use building  |  debug: F1 +1g  F2 +$50  F3 next day  F4 new game  F6 deposits]",
+		"[Space dig  R sample  Q pan (at water)  E use building  |  debug: F1 +1g  F2 +$50  F3 next day  F4 new game  F6 deposits  F9 save  F10 load]",
 	]
 	if _message != "":
 		lines.append(_message)

@@ -28,6 +28,7 @@ var _quartz: PackedByteArray = PackedByteArray()
 
 
 func _ready() -> void:
+	add_to_group("saveable")
 	visible = false
 	set_process(false)
 	EventBus.map_generated.connect(_on_map_generated)
@@ -51,6 +52,27 @@ func is_quartz(cell: Vector2i) -> bool:
 	if not _in_bounds(cell):
 		return false
 	return _quartz[cell.y * width + cell.x] == 1
+
+
+# --- Save / load (see SaveGame) ---
+# The grid regenerates from the map seed; the save holds the full richness
+# array so everything dug (and the old-timers' tailings) stays depleted.
+
+func save_key() -> String:
+	return "deposits"
+
+
+func save_state() -> Dictionary:
+	return { "richness": _richness.duplicate() }
+
+
+func load_state(data: Dictionary) -> void:
+	var saved := PackedFloat32Array(data.get("richness", PackedFloat32Array()))
+	if saved.size() == _richness.size():
+		_richness = saved
+		queue_redraw()
+	else:
+		push_warning("Saved deposits don't match this map size; keeping fresh ones.")
 
 
 ## Removes `fraction` (0-1) of the cell's remaining richness, so each dig in

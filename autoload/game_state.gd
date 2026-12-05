@@ -20,7 +20,9 @@ var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	_rng.randomize()
-	# Until save/load (step 9) exists, every launch is a new game.
+	add_to_group("saveable")
+	# Start fresh; if there's a save, SaveGame overwrites this once the
+	# world is ready.
 	new_game()
 
 
@@ -33,11 +35,40 @@ func new_game() -> void:
 	stamina = stamina_max
 	gold_price = float(economy["gold_price_start"])
 	Inventory.new_game(data)
+	_announce_all()
+	EventBus.new_game_started.emit()
+
+
+func _announce_all() -> void:
 	EventBus.money_changed.emit(money)
 	EventBus.day_changed.emit(day)
 	EventBus.stamina_changed.emit(stamina, stamina_max)
 	EventBus.gold_price_changed.emit(gold_price)
-	EventBus.new_game_started.emit()
+
+
+# --- Save / load (see SaveGame) ---
+
+func save_key() -> String:
+	return "game_state"
+
+
+func save_state() -> Dictionary:
+	return {
+		"money": money,
+		"day": day,
+		"stamina": stamina,
+		"stamina_max": stamina_max,
+		"gold_price": gold_price,
+	}
+
+
+func load_state(data: Dictionary) -> void:
+	money = int(data["money"])
+	day = int(data["day"])
+	stamina = float(data["stamina"])
+	stamina_max = float(data["stamina_max"])
+	gold_price = float(data["gold_price"])
+	_announce_all()
 
 
 # --- Money ---

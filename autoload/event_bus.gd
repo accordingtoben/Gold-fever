@@ -12,6 +12,13 @@ signal player_spawn_requested(world_position: Vector2, world_bounds: Rect2)
 ## The map finished generating; listeners can query its terrain.
 signal map_generated(map: WorldMap)
 
+## Map, deposits and clues are all built and the player has spawned.
+## SaveGame restores a loaded save at this point.
+signal world_ready
+
+## Ask SaveGame to save now (e.g. after resting for the night).
+signal save_requested
+
 ## GameState / Inventory were reset to new-game values.
 signal new_game_started
 

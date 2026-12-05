@@ -41,6 +41,7 @@ func _ready() -> void:
 			"color": Color(str(band["color"])),
 		})
 	_rng.randomize()
+	add_to_group("saveable")
 
 	EventBus.deposits_generated.connect(_on_deposits_generated)
 	EventBus.clues_generated.connect(func(layer: ClueLayer) -> void: _clues = layer)
@@ -84,6 +85,21 @@ func _on_sample_requested(world_position: Vector2) -> void:
 
 	var clue: String = _clues.describe(cell) if _clues != null else ""
 	EventBus.sampled.emit(cell, str(_bands[band]["name"]), clue)
+
+
+# --- Save / load (see SaveGame) ---
+
+func save_key() -> String:
+	return "prospecting"
+
+
+func save_state() -> Dictionary:
+	return { "samples": _samples.duplicate() }
+
+
+func load_state(data: Dictionary) -> void:
+	_samples = (data.get("samples", {}) as Dictionary).duplicate()
+	queue_redraw()
 
 
 func _band_for(reading: float) -> int:

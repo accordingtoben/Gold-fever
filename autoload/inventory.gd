@@ -12,6 +12,10 @@ var _tools: Array[String] = []
 var _paydirt: PackedFloat32Array = PackedFloat32Array()
 
 
+func _ready() -> void:
+	add_to_group("saveable")
+
+
 ## Called by GameState.new_game() with the contents of data/new_game.json.
 func new_game(data: Dictionary) -> void:
 	gold_grams = float(data["starting_gold_grams"])
@@ -20,6 +24,33 @@ func new_game(data: Dictionary) -> void:
 	_tools.clear()
 	for tool_id: Variant in data["starting_tools"]:
 		_tools.append(str(tool_id))
+	EventBus.gold_changed.emit(gold_grams)
+	EventBus.tools_changed.emit(get_tools())
+	_update_capacity()
+
+
+# --- Save / load (see SaveGame) ---
+
+func save_key() -> String:
+	return "inventory"
+
+
+func save_state() -> Dictionary:
+	return {
+		"gold_grams": gold_grams,
+		"base_paydirt_capacity": _base_paydirt_capacity,
+		"tools": _tools.duplicate(),
+		"paydirt": _paydirt.duplicate(),
+	}
+
+
+func load_state(data: Dictionary) -> void:
+	gold_grams = float(data["gold_grams"])
+	_base_paydirt_capacity = int(data["base_paydirt_capacity"])
+	_tools.clear()
+	for tool_id: Variant in data["tools"]:
+		_tools.append(str(tool_id))
+	_paydirt = PackedFloat32Array(data["paydirt"])
 	EventBus.gold_changed.emit(gold_grams)
 	EventBus.tools_changed.emit(get_tools())
 	_update_capacity()

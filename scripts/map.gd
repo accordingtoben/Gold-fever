@@ -48,15 +48,20 @@ var map_seed: int = 0
 
 ## Terrain per cell, indexed y * width + x.
 var _terrain: PackedByteArray = PackedByteArray()
+## Cells that have been dug (Vector2i -> true), for saving.
+var _dug: Dictionary = {}
 
 
 func _ready() -> void:
+	add_to_group("saveable")
 	var data: Dictionary = DataLoader.load_json(DATA_PATH)
 	width = int(data["width"])
 	height = int(data["height"])
 	tile_px = int(data["tile_size"])
 
-	map_seed = int(data["seed"])
+	# A save being loaded decides the seed; otherwise map.json (0 = random).
+	var saved: Dictionary = SaveGame.pending_section(save_key())
+	map_seed = int(saved.get("seed", data["seed"]))
 	if map_seed == 0:
 		map_seed = randi_range(1, 2_000_000_000)
 	print("Map seed: %d (put this in data/map.json to replay this map)" % map_seed)
@@ -75,9 +80,12 @@ func _ready() -> void:
 	_announce_ready.call_deferred()
 
 
+## map_generated builds deposits and clues (synchronously); then the player
+## spawns; then world_ready lets SaveGame restore a loaded save on top.
 func _announce_ready() -> void:
 	EventBus.map_generated.emit(self)
 	_request_player_spawn()
+	EventBus.world_ready.emit()
 
 
 # --- Public queries (used by later systems: deposits, digging, panning) ---
@@ -129,6 +137,22 @@ func get_world_rect() -> Rect2:
 func mark_dug(cell: Vector2i) -> void:
 	if is_diggable(cell):
 		set_cell(cell, SOURCE_ID, Vector2i(DUG_TILE, 0))
+		_dug[cell] = true
+
+
+# --- Save / load (see SaveGame). The seed is read in _ready instead. ---
+
+func save_key() -> String:
+	return "map"
+
+
+func save_state() -> Dictionary:
+	return { "seed": map_seed, "dug": _dug.keys() }
+
+
+func load_state(data: Dictionary) -> void:
+	for cell: Variant in data.get("dug", []):
+		mark_dug(cell as Vector2i)
 
 
 # --- Generation ---
