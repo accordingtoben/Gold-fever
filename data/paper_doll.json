@@ -20,6 +20,7 @@
 		{ "id": "wheel", "label": "Wheel", "side": "bottom", "kinds": ["water_wheel"], "placeholder": "water_wheel" },
 		{ "id": "sluice_line", "label": "Sluice line", "side": "bottom", "kinds": ["sluice_line"], "placeholder": "sluice_line" },
 		{ "id": "arrastra", "label": "Arrastra", "side": "bottom", "kinds": ["arrastra"], "placeholder": "arrastra" },
+		{ "id": "quicksilver", "label": "Quicksilver", "side": "bottom", "kinds": ["quicksilver"], "placeholder": "quicksilver_kit" },
 		{ "id": "sluice", "label": "Sluice", "side": "bottom", "kinds": ["sluice"], "placeholder": "sluice_box" }
 	],
 	"pack": [
@@ -31,5 +32,6 @@
 		{ "id": "cash", "label": "Cash", "icon": "cash" }
 	],
 	"placeholder_alpha": 0.22,
-	"bottom_slots_per_row": 6
+	"bottom_slots_per_row": 6,
+	"screen_margin": 12
 }

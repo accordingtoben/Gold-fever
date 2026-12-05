@@ -152,6 +152,25 @@ func _build() -> void:
 	page.add_child(pack)
 
 	_text(page, "[C] or [Esc] to close", 12, HORIZONTAL_ALIGNMENT_CENTER, INK_SOFT)
+	_fit_to_screen.call_deferred(center, panel)
+
+
+## Shrinks the page (never grows it) so all of it fits in the window, however
+## much gear you own or however small the window is. Waits a frame for the
+## layout, then scales the full-screen centring box around the middle of the
+## screen (a container would undo a scale set on the page itself).
+func _fit_to_screen(center: Control, panel: Control) -> void:
+	if not is_instance_valid(panel):
+		return
+	var screen: Vector2 = get_viewport().get_visible_rect().size
+	var room: Vector2 = screen - Vector2.ONE * 2.0 * float(_data["screen_margin"])
+	var needed: Vector2 = panel.get_combined_minimum_size()
+	var fit: float = minf(1.0, minf(room.x / needed.x, room.y / needed.y))
+	# The box grows to the page's size if the page is bigger than the
+	# screen, so centre the box on the screen, then shrink it in place.
+	center.position = (screen - center.size) / 2.0
+	center.pivot_offset = center.size / 2.0
+	center.scale = Vector2(fit, fit)
 
 
 func _slot_for(kind: String) -> String:
