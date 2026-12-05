@@ -15,14 +15,10 @@ var facing: Vector2 = Vector2.DOWN
 @onready var camera: Camera2D = $Camera2D
 
 
-func _enter_tree() -> void:
-	# Joined here (not _ready) so the map can find us during its own setup.
-	add_to_group("player")
-
-
 func _ready() -> void:
 	_ensure_input_actions()
-	var data: Dictionary = _load_data()
+	EventBus.player_spawn_requested.connect(_on_spawn_requested)
+	var data: Dictionary = DataLoader.load_json(DATA_PATH)
 	move_speed = float(data["move_speed"])
 	acceleration = float(data["acceleration"])
 	friction = float(data["friction"])
@@ -47,26 +43,16 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 
-## Keeps the camera inside the map and snaps it to the player's current
-## position (so it doesn't glide in from the origin after a teleport).
-func set_camera_limits(world_rect: Rect2) -> void:
-	camera.limit_left = int(world_rect.position.x)
-	camera.limit_top = int(world_rect.position.y)
-	camera.limit_right = int(world_rect.end.x)
-	camera.limit_bottom = int(world_rect.end.y)
+## Moves to the spawn point, keeps the camera inside the map, and snaps the
+## camera there (so it doesn't glide in from the origin).
+func _on_spawn_requested(world_position: Vector2, world_bounds: Rect2) -> void:
+	global_position = world_position
+	velocity = Vector2.ZERO
+	camera.limit_left = int(world_bounds.position.x)
+	camera.limit_top = int(world_bounds.position.y)
+	camera.limit_right = int(world_bounds.end.x)
+	camera.limit_bottom = int(world_bounds.end.y)
 	camera.reset_smoothing()
-
-
-func _load_data() -> Dictionary:
-	var file: FileAccess = FileAccess.open(DATA_PATH, FileAccess.READ)
-	if file == null:
-		push_error("Could not open %s" % DATA_PATH)
-		return {}
-	var parsed: Variant = JSON.parse_string(file.get_as_text())
-	if typeof(parsed) != TYPE_DICTIONARY:
-		push_error("%s is not a JSON object" % DATA_PATH)
-		return {}
-	return parsed
 
 
 ## Registers WASD + arrow keys if the actions aren't already defined in

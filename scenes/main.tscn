@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cfemy6hajq433" path="res://scripts/map.gd" id="1_0wfyh"]
 [ext_resource type="PackedScene" uid="uid://o3ctrj3utcsh" path="res://scenes/player.tscn" id="2_sugp2"]
+[ext_resource type="Script" uid="uid://cowqeumx74mxm" path="res://scripts/debug_hud.gd" id="3_sugp2"]
 
 [node name="Main" type="Node2D" unique_id=1732344502]
 
@@ -9,3 +10,6 @@
 script = ExtResource("1_0wfyh")
 
 [node name="Player" parent="." unique_id=972624214 instance=ExtResource("2_sugp2")]
+
+[node name="DebugHUD" type="CanvasLayer" parent="." unique_id=1312985501]
+script = ExtResource("3_sugp2")

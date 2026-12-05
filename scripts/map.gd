@@ -25,7 +25,7 @@ var _terrain: PackedByteArray = PackedByteArray()
 
 
 func _ready() -> void:
-	var data: Dictionary = _load_data()
+	var data: Dictionary = DataLoader.load_json(DATA_PATH)
 	width = int(data["width"])
 	height = int(data["height"])
 	tile_px = int(data["tile_size"])
@@ -42,8 +42,8 @@ func _ready() -> void:
 	_generate_terrain(data, rng)
 	_paint()
 	_build_edge_walls()
-	# Deferred so the player's own _ready (and its camera) has run first.
-	_place_player.call_deferred()
+	# Deferred so the player has connected to EventBus (its _ready runs after ours).
+	_request_player_spawn.call_deferred()
 
 
 # --- Public queries (used by later systems: deposits, digging, panning) ---
@@ -172,14 +172,9 @@ func _build_edge_walls() -> void:
 		body.add_child(col)
 
 
-## Puts the player on dry land a few cells west of the river, mid-map,
-## and fits their camera to the map.
-func _place_player() -> void:
-	var player: Node2D = get_tree().get_first_node_in_group("player") as Node2D
-	if player == null:
-		push_warning("Map: no node in group 'player' to place.")
-		return
-
+## Asks for the player to spawn on dry land a few cells west of the river,
+## mid-map, with the camera limited to the map.
+func _request_player_spawn() -> void:
 	var row: int = int(height / 2.0)
 	var spawn: Vector2i = Vector2i(1, row)
 	for x: int in width:
@@ -190,18 +185,4 @@ func _place_player() -> void:
 				spawn = Vector2i(mini(x + 10, width - 2), row)
 			break
 
-	player.global_position = cell_to_world(spawn)
-	if player.has_method("set_camera_limits"):
-		player.call("set_camera_limits", get_world_rect())
-
-
-func _load_data() -> Dictionary:
-	var file: FileAccess = FileAccess.open(DATA_PATH, FileAccess.READ)
-	if file == null:
-		push_error("Could not open %s" % DATA_PATH)
-		return {}
-	var parsed: Variant = JSON.parse_string(file.get_as_text())
-	if typeof(parsed) != TYPE_DICTIONARY:
-		push_error("%s is not a JSON object" % DATA_PATH)
-		return {}
-	return parsed
+	EventBus.player_spawn_requested.emit(cell_to_world(spawn), get_world_rect())
