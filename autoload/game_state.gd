@@ -4,8 +4,8 @@ extends Node
 ## which also resets Inventory. Must be listed AFTER Inventory in the
 ## Autoload list.
 ##
-## The clock runs while you play, including while panning; only shop
-## windows pause it (EventBus.clock_paused). Rest before collapse_hour, or
+## The clock runs while you play; panning slows it (panning_time_scale) and
+## shop windows pause it (EventBus.clock_paused). Rest before collapse_hour, or
 ## you pass out and wake in town the next morning with only part of your
 ## stamina back. If that happens mid-pan, the collapse waits until the pan
 ## is done. See data/time.json.
@@ -141,7 +141,9 @@ func _process(delta: float) -> void:
 	if _clock_paused:
 		return
 	var collapse_hour: float = float(_time["collapse_hour"])
-	time_of_day += delta / float(_time["real_seconds_per_game_hour"])
+	# The only modal that doesn't pause the clock is the panning minigame.
+	var scale: float = float(_time["panning_time_scale"]) if _modal_open else 1.0
+	time_of_day += delta * scale / float(_time["real_seconds_per_game_hour"])
 	if time_of_day >= collapse_hour:
 		if _modal_open:
 			time_of_day = collapse_hour # hold at midnight until the pan ends
