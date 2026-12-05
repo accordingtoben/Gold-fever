@@ -139,6 +139,9 @@ signal sluice_ran(loads: int)
 ## Number of concentrate pans carried changed.
 signal concentrates_changed(count: int)
 
+## The player moved or turned (sent every few pixels, not every frame).
+signal player_moved(world_position: Vector2, facing: Vector2)
+
 ## Mute / unmute all sound (the Esc menu's Sound button).
 signal mute_toggle_requested
 

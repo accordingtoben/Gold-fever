@@ -35,6 +35,8 @@ const SPRITE_OFFSET: Vector2 = Vector2(0, -4)
 const WALK_MIN_SPEED: float = 10.0
 ## How long it takes to duck into / out of the tent.
 const TENT_FADE_SECONDS: float = 0.35
+## Report the position (for the minimap) after moving this far.
+const REPORT_DISTANCE: float = 4.0
 
 var move_speed: float = 0.0
 var acceleration: float = 0.0
@@ -53,6 +55,8 @@ var _dig_side: int = 1
 var _sluicing: bool = false
 ## Walking under script control (into or out of the tent).
 var _auto_walking: bool = false
+var _reported_position: Vector2 = Vector2.INF
+var _reported_facing: Vector2 = Vector2.ZERO
 
 ## Last non-zero direction moved; later steps use this for dig/pan targeting.
 var facing: Vector2 = Vector2.DOWN
@@ -114,6 +118,7 @@ func _physics_process(delta: float) -> void:
 		velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
 
 	move_and_slide()
+	_report_position()
 	_animate(delta)
 
 
@@ -226,6 +231,16 @@ func _on_spawn_requested(world_position: Vector2, world_bounds: Rect2) -> void:
 	camera.limit_right = int(world_bounds.end.x)
 	camera.limit_bottom = int(world_bounds.end.y)
 	camera.reset_smoothing()
+	_report_position()
+
+
+## Tells the minimap where he is, whenever he's moved a little or turned.
+func _report_position() -> void:
+	if global_position.distance_to(_reported_position) < REPORT_DISTANCE and facing == _reported_facing:
+		return
+	_reported_position = global_position
+	_reported_facing = facing
+	EventBus.player_moved.emit(global_position, facing)
 
 
 # --- Save / load (see SaveGame) ---
@@ -248,7 +263,7 @@ func load_state(data: Dictionary) -> void:
 ## Registers default keys for any action not already defined in
 ## Project Settings > Input Map (rebinding there takes precedence):
 ## WASD/arrows move, Space dig, F classify, Q pan, R soil sample, T tent,
-## B sluice box,
+## B sluice box, Tab big map,
 ## E interact (shops, tent),
 ## Space tilts the pan in the minigame, H skips the tutorial, M mutes sound,
 ## C opens the character screen, Esc opens the pause menu.
@@ -267,6 +282,7 @@ func _ensure_input_actions() -> void:
 		"character": [KEY_C],
 		"tent": [KEY_T],
 		"sluice": [KEY_B],
+		"map": [KEY_TAB],
 		"skip_tutorial": [KEY_H],
 		"mute": [KEY_M],
 		"pause_menu": [KEY_ESCAPE],
