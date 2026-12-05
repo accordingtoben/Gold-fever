@@ -1,0 +1,26 @@
+{
+	"steps": [
+		{
+			"text": "Welcome, prospector! Walk with WASD or the arrow keys. Head east to the river and look for clues: dark black sand on the banks, white quartz rocks in the grass, grey heaps of old tailings. Gold hides near them.\nPress R on open ground to take a soil sample.",
+			"complete_on": ["sampled"]
+		},
+		{
+			"text": "Samples are rough guesses, from Barren up to Rich, and each one leaves a little flag. Find promising ground and press Space to dig a bucket of paydirt. Digging costs stamina.",
+			"complete_on": ["dug"]
+		},
+		{
+			"text": "Paydirt hides its gold until you pan it. Stand right at the water's edge and press Q. Hold Space to tilt the pan, but keep the bar under the white line or gold spills out!",
+			"complete_on": ["panned"]
+		},
+		{
+			"text": "Gold in your pocket pays nothing. Walk back west to town and press E at the ASSAY OFFICE to sell it. The price changes every day.",
+			"complete_on": ["gold_sold"]
+		},
+		{
+			"text": "Spend your money at the GENERAL STORE (E): better pans, shovels and more buckets. Rest there before midnight to get your stamina back and save the game. Stay out too late and you'll collapse.",
+			"complete_on": ["rested", "passed_out"]
+		}
+	],
+	"finish_text": "That's the loop: scout, sample, dig, pan, sell, upgrade. Good luck out there!",
+	"finish_seconds": 6.0
+}

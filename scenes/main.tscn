@@ -10,6 +10,7 @@
 [ext_resource type="Script" uid="uid://ctnhb6u2jy25k" path="res://scripts/panning_system.gd" id="6_tefeu"]
 [ext_resource type="Script" uid="uid://bxyyxftq8rc0h" path="res://scripts/town_system.gd" id="7_o6xl0"]
 [ext_resource type="Script" uid="uid://cn62o87q682yf" path="res://scripts/day_night.gd" id="10_choun"]
+[ext_resource type="Script" uid="uid://cbjc3bvvmpcgj" path="res://scripts/tutorial.gd" id="11_ya4ey"]
 
 [node name="Main" type="Node2D" unique_id=1732344502]
 
@@ -41,3 +42,6 @@ script = ExtResource("7_o6xl0")
 
 [node name="DayNight" type="CanvasModulate" parent="." unique_id=1203528098]
 script = ExtResource("10_choun")
+
+[node name="Tutorial" type="CanvasLayer" parent="." unique_id=1560704106]
+script = ExtResource("11_ya4ey")

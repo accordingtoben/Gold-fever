@@ -106,6 +106,7 @@ func _sell_all() -> void:
 	if payout < 1 or not Inventory.remove_gold(grams):
 		return
 	GameState.add_money(payout)
+	EventBus.gold_sold.emit(grams, payout)
 	EventBus.message.emit("Sold %.2f g of gold for $%d." % [grams, payout])
 	_rebuild()
 
@@ -156,6 +157,7 @@ func _rest(cost: int) -> void:
 		return
 	GameState.advance_day()
 	_close()
+	EventBus.rested.emit()
 	EventBus.save_requested.emit()
 	EventBus.message.emit("You wake rested. Day %d, gold at $%.2f/g. (Saved.)" % [GameState.day, GameState.gold_price])
 

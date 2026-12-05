@@ -79,4 +79,9 @@ signal interact_requested(world_position: Vector2)
 ## General player-facing message for the HUD to show briefly.
 signal message(text: String)
 
+## Gold sold at the assay office.
+signal gold_sold(grams: float, dollars: int)
+## The player rested at the general store until morning.
+signal rested
+
 @warning_ignore_restore("unused_signal")
