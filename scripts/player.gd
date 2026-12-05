@@ -2,7 +2,9 @@ extends CharacterBody2D
 ## Top-down player: 8-direction movement with acceleration/friction,
 ## a smoothed follow camera (child node "Camera2D"), and the miner sprite
 ## (child node "Sprite2D" showing assets/sprites/miner.png), which faces the
-## way you walk and plays a walk cycle while moving.
+## way you walk and plays a walk cycle while moving. While a dig is in
+## progress (EventBus.dig_started) the miner stands still and swings the
+## shovel, sending EventBus.dig_stroke each time it hits the ground.
 ## Sends dig/classify/pan/sample/interact requests on EventBus; stands still while a
 ## minigame or shop window is open.
 ## Tuning values are loaded from res://data/player.json.
@@ -11,11 +13,16 @@ const DATA_PATH: String = "res://data/player.json"
 
 ## Layout of miner.png (see assets/sprites/generate_miner.py).
 const SHEET_COLUMNS: int = 3
-const SHEET_ROWS: int = 4
+const SHEET_ROWS: int = 6
 const ROW_DOWN: int = 0
 const ROW_LEFT: int = 1
 const ROW_RIGHT: int = 2
 const ROW_UP: int = 3
+const ROW_DIG_LEFT: int = 4
+const ROW_DIG_RIGHT: int = 5
+## Dig columns: shovel raised, strikes the ground, lifts the dirt.
+const DIG_CYCLE: Array[int] = [0, 1, 2]
+const DIG_STRIKE_COLUMN: int = 1
 ## Columns to step through while walking: left foot, stand, right foot, stand.
 const WALK_CYCLE: Array[int] = [1, 0, 2, 0]
 ## Lifts the sprite so the boots, not the middle, sit on the player's spot.
@@ -27,7 +34,15 @@ var move_speed: float = 0.0
 var acceleration: float = 0.0
 var friction: float = 0.0
 var walk_fps: float = 0.0
+var dig_fps: float = 0.0
 var _walk_time: float = 0.0
+
+var _digging: bool = false
+var _dig_time: float = 0.0
+var _dig_column: int = -1
+## Which way to dig: the dig frames only face left or right, so this keeps
+## the last sideways direction walked (-1 left, 1 right).
+var _dig_side: int = 1
 
 ## Last non-zero direction moved; later steps use this for dig/pan targeting.
 var facing: Vector2 = Vector2.DOWN
@@ -45,11 +60,15 @@ func _ready() -> void:
 	EventBus.player_spawn_requested.connect(_on_spawn_requested)
 	EventBus.modal_opened.connect(func() -> void: _busy = true)
 	EventBus.modal_closed.connect(func() -> void: _busy = false)
+	EventBus.dig_started.connect(_on_dig_started)
+	EventBus.dug.connect(func(_cell: Vector2i) -> void: _digging = false)
+	EventBus.dig_cancelled.connect(func() -> void: _digging = false)
 	var data: Dictionary = DataLoader.load_json(DATA_PATH)
 	move_speed = float(data["move_speed"])
 	acceleration = float(data["acceleration"])
 	friction = float(data["friction"])
 	walk_fps = float(data["walk_frames_per_second"])
+	dig_fps = float(data["dig_frames_per_second"])
 
 	sprite.hframes = SHEET_COLUMNS
 	sprite.vframes = SHEET_ROWS
@@ -66,11 +85,13 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	# get_vector already normalizes, so diagonals aren't faster.
 	var input_dir: Vector2 = Vector2.ZERO
-	if not _busy:
+	if not _busy and not _digging:
 		input_dir = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 
 	if input_dir != Vector2.ZERO:
 		facing = input_dir
+		if absf(input_dir.x) > 0.1:
+			_dig_side = -1 if input_dir.x < 0.0 else 1
 		velocity = velocity.move_toward(input_dir * move_speed, acceleration * delta)
 	else:
 		velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
@@ -79,9 +100,25 @@ func _physics_process(delta: float) -> void:
 	_animate(delta)
 
 
+func _on_dig_started(_seconds: float) -> void:
+	_digging = true
+	_dig_time = 0.0
+	_dig_column = -1
+
+
 ## Picks the sprite row from the facing direction and steps the walk cycle
-## while moving; stands still on the "stand" frame otherwise.
+## while moving; stands still on the "stand" frame otherwise. While digging,
+## plays the shovel cycle instead.
 func _animate(delta: float) -> void:
+	if _digging:
+		_dig_time += delta
+		var dig_column: int = DIG_CYCLE[floori(_dig_time * dig_fps) % DIG_CYCLE.size()]
+		if dig_column != _dig_column and dig_column == DIG_STRIKE_COLUMN:
+			EventBus.dig_stroke.emit()
+		_dig_column = dig_column
+		sprite.frame_coords = Vector2i(dig_column, ROW_DIG_LEFT if _dig_side < 0 else ROW_DIG_RIGHT)
+		return
+
 	var row: int
 	if absf(facing.x) > absf(facing.y):
 		row = ROW_LEFT if facing.x < 0.0 else ROW_RIGHT
@@ -98,7 +135,7 @@ func _animate(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _busy:
+	if _busy or _digging:
 		return
 	if event.is_action_pressed("dig"):
 		EventBus.dig_requested.emit(global_position)

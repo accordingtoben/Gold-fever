@@ -58,6 +58,7 @@ func _ready() -> void:
 	EventBus.stamina_changed.connect(_on_stamina_changed)
 	EventBus.paydirt_changed.connect(_on_paydirt_changed)
 	EventBus.dug.connect(_on_dug)
+	EventBus.dig_started.connect(func(_s: float) -> void: _show_message("Digging..."))
 	EventBus.pan_loads_changed.connect(func(count: int) -> void:
 		_pan_loads = count
 		_refresh())

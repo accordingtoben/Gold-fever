@@ -1,8 +1,11 @@
 extends Node
 ## Handles digging. When the player asks to dig (EventBus.dig_requested),
-## checks the rules, spends stamina (less with a better shovel), takes gold out of the deposit grid at
-## the cell underfoot, and puts it in a bucket of paydirt. The gold stays
-## hidden inside the paydirt until it's panned (step 6).
+## checks the rules and spends stamina (less with a better shovel), then
+## announces dig_started: the player plays the shovel animation for
+## dig_seconds. When that time is up, takes gold out of the deposit grid at
+## the cell and puts it in a bucket of paydirt (EventBus.dug). The gold stays
+## hidden inside the paydirt until it's panned. Passing out mid-dig cancels
+## it (EventBus.dig_cancelled). The Esc menu pauses the dig timer too.
 ## Rules and numbers live in res://data/dig.json.
 
 const DATA_PATH: String = "res://data/dig.json"
@@ -19,6 +22,13 @@ var _grams_at_full: float = 0.0
 var _variance: float = 0.0
 var _depletion: float = 0.0
 var _cooldown_msec: int = 0
+var _dig_seconds: float = 0.0
+
+## Counts down the current dig; stopped when not digging.
+var _dig_timer: Timer
+## Cell being dug, while a dig is in progress.
+var _dig_cell: Vector2i
+var _digging: bool = false
 
 
 func _ready() -> void:
@@ -29,17 +39,24 @@ func _ready() -> void:
 	_variance = float(data["yield_variance"])
 	_depletion = float(data["depletion_per_dig"])
 	_cooldown_msec = int(float(data["cooldown_seconds"]) * 1000.0)
+	_dig_seconds = float(data["dig_seconds"])
 	_rng.randomize()
+
+	_dig_timer = Timer.new()
+	_dig_timer.one_shot = true
+	_dig_timer.timeout.connect(_finish_dig)
+	add_child(_dig_timer)
 
 	EventBus.map_generated.connect(func(map: WorldMap) -> void: _map = map)
 	EventBus.deposits_generated.connect(func(grid: DepositGrid) -> void: _deposits = grid)
 	EventBus.dig_requested.connect(_on_dig_requested)
 	EventBus.modal_opened.connect(func() -> void: _modal_open = true)
 	EventBus.modal_closed.connect(func() -> void: _modal_open = false)
+	EventBus.passed_out.connect(_cancel_dig)
 
 
 func _on_dig_requested(world_position: Vector2) -> void:
-	if _map == null or _deposits == null or _modal_open:
+	if _map == null or _deposits == null or _modal_open or _digging:
 		return
 	var now: int = Time.get_ticks_msec()
 	if now < _next_dig_msec:
@@ -61,9 +78,27 @@ func _on_dig_requested(world_position: Vector2) -> void:
 		EventBus.dig_failed.emit("Too tired to dig. Rest until tomorrow.")
 		return
 
-	var richness: float = _deposits.deplete(cell, _depletion)
+	_digging = true
+	_dig_cell = cell
+	_dig_timer.start(_dig_seconds)
+	EventBus.dig_started.emit(_dig_seconds)
+
+
+func _finish_dig() -> void:
+	if not _digging:
+		return
+	_digging = false
+	var richness: float = _deposits.deplete(_dig_cell, _depletion)
 	var grams: float = richness * _grams_at_full * (1.0 + _rng.randf_range(-_variance, _variance))
 	Inventory.add_paydirt(grams)
-	_map.mark_dug(cell)
-	_next_dig_msec = now + _cooldown_msec
-	EventBus.dug.emit(cell)
+	_map.mark_dug(_dig_cell)
+	_next_dig_msec = Time.get_ticks_msec() + _cooldown_msec
+	EventBus.dug.emit(_dig_cell)
+
+
+func _cancel_dig() -> void:
+	if not _digging:
+		return
+	_digging = false
+	_dig_timer.stop()
+	EventBus.dig_cancelled.emit()

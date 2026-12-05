@@ -14,7 +14,7 @@
 		"collapse": { "file": "collapse.wav", "volume_db": -6.0, "pitch_jitter": 0.0 }
 	},
 	"events": {
-		"dug": "dig",
+		"dig_stroke": "dig",
 		"dig_failed": "fail",
 		"pan_failed": "fail",
 		"classify_failed": "fail",

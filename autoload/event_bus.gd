@@ -39,6 +39,13 @@ signal deposits_generated(grid: DepositGrid)
 
 ## The player pressed dig while standing at `world_position`.
 signal dig_requested(world_position: Vector2)
+## A dig was accepted: the shovel goes to work for `seconds` before the
+## bucket is filled (dug) or the dig is cancelled.
+signal dig_started(seconds: float)
+## Each time the shovel bites the ground during a dig (animation beat).
+signal dig_stroke
+## A dig in progress was cut short (e.g. the player passed out).
+signal dig_cancelled
 ## A dig succeeded and filled one bucket of paydirt from `cell`.
 signal dug(cell: Vector2i)
 ## A dig was refused; `reason` is player-facing text.

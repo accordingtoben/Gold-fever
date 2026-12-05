@@ -4,9 +4,11 @@ Pure Python (standard library only). Run from anywhere:
 
     python assets/sprites/generate_miner.py
 
-Writes miner.png next to this script: 3 columns x 4 rows of 16x20 frames.
-  Rows:    0 walking down (toward camera), 1 left, 2 right, 3 up (away)
-  Columns: 0 standing, 1 left foot forward, 2 right foot forward
+Writes miner.png next to this script: 3 columns x 6 rows of 16x20 frames.
+  Rows 0-3 walking: 0 down (toward camera), 1 left, 2 right, 3 up (away)
+    Columns: 0 standing, 1 left foot forward, 2 right foot forward
+  Rows 4-5 digging: 4 facing left, 5 facing right
+    Columns: 0 shovel raised, 1 shovel strikes the ground, 2 lifting dirt
 Edit the pictures or the palette below and re-run to change the miner.
 Pass a path as the first argument to also write an 8x preview there.
 """
@@ -35,6 +37,10 @@ PALETTE = {
     "J": (66, 96, 146),        # jeans
     "j": (46, 68, 108),        # jeans shade
     "O": (58, 38, 24),         # boots
+    "W": (156, 114, 62),       # shovel handle
+    "M": (160, 166, 172),      # shovel blade
+    "m": (104, 110, 118),      # blade shade
+    "D": (112, 80, 48),        # dirt
 }
 
 # --- the pictures: top 16 rows are the body, then 3 leg poses ------------
@@ -139,7 +145,57 @@ SIDE_LEGS = {
     ],
 }
 
+# Digging, facing left (right is the mirror image). Same head as SIDE_BODY;
+# only the arms, shovel and dirt change.
+DIG_HEAD = SIDE_BODY[:8]
+
+DIG_FRAMES = {
+    "raise": DIG_HEAD + [
+        ".W.KSESSSBBBK...",
+        ".WKsSSSSSBBK....",
+        ".W.KBBBSSBBK....",
+        ".W.KBBBBBBK.....",
+        ".WSSKRRURRRK....",
+        ".W..KRRURrRK....",
+        ".W..KRSUrrRK....",
+        ".W..KUUUUUUK....",
+        "MMM.KJJJJjJK....",
+        "mMm.KJJJJjJK....",
+        ".m..KJJKJJK.....",
+        "....KOOKOOK.....",
+    ],
+    "strike": DIG_HEAD + [
+        "...KSESSSBBBK...",
+        "..KsSSSSSBBK....",
+        "...KBBBSSBBK....",
+        "...KBBBBBBK.....",
+        "....KRRURRRK....",
+        "...KRRRURrRK....",
+        "..WSSRRUrrRK....",
+        ".W..KUUUUUUK....",
+        "MW..KJJJJjJK....",
+        "MM..KJJJJjJK....",
+        "mM..KJJKJJK.....",
+        "DDD.KOOKOOK.....",
+    ],
+    "lift": DIG_HEAD + [
+        "...KSESSSBBBK...",
+        "..KsSSSSSBBK....",
+        "...KBBBSSBBK....",
+        "...KBBBBBBK.....",
+        "....KRRURRRK....",
+        "...WSSRURrRK....",
+        "..W.KRSUrrRK....",
+        ".DDDKUUUUUUK....",
+        "MMm.KJJJJjJK....",
+        "....KJJJJjJK....",
+        "....KJJKJJK.....",
+        "....KOOKOOK.....",
+    ],
+}
+
 POSES = ["stand", "left", "right"]
+DIG_POSES = ["raise", "strike", "lift"]
 
 
 def frame(body, legs):
@@ -159,7 +215,9 @@ def sheet_rows():
     left = [frame(SIDE_BODY, SIDE_LEGS[p]) for p in POSES]
     right = [mirror(f) for f in left]
     up = [frame(BACK_BODY, FRONT_LEGS[p]) for p in POSES]
-    return [down, left, right, up]
+    dig_left = [frame(DIG_FRAMES[p][:16], DIG_FRAMES[p][16:]) for p in DIG_POSES]
+    dig_right = [mirror(f) for f in dig_left]
+    return [down, left, right, up, dig_left, dig_right]
 
 
 def to_pixels(scale=1):

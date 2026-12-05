@@ -14,6 +14,7 @@ script = ExtResource("1_g2els")
 scale = Vector2(2, 2)
 texture = ExtResource("2_g2els")
 hframes = 3
+vframes = 6
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2087109891]
 shape = SubResource("CircleShape2D_ra7at")

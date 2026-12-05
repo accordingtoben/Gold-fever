@@ -4,5 +4,6 @@
 	"friction": 1200.0,
 	"camera_zoom": 2.0,
 	"camera_smoothing_speed": 6.0,
-	"walk_frames_per_second": 8.0
+	"walk_frames_per_second": 8.0,
+	"dig_frames_per_second": 5.0
 }
