@@ -9,7 +9,7 @@
 			"complete_on": ["dug"]
 		},
 		{
-			"text": "Panning every bucket takes a while. Dig another bucket or two, then stand at the water's edge and press C to classify: your buckets get screened down into one pan load. It loses a little gold and costs some stamina.",
+			"text": "Panning every bucket takes a while. Dig another bucket or two, then stand at the water's edge and press F to classify: your buckets get screened down into one pan load. It loses a little gold and costs some stamina.",
 			"complete_on": ["classified"]
 		},
 		{

@@ -1,0 +1,21 @@
+{
+	"slots": [
+		{ "id": "head", "label": "Hat", "side": "left", "kinds": ["hat"], "placeholder": "hat" },
+		{ "id": "body", "label": "Coat", "side": "left", "kinds": ["coat"], "placeholder": "coat" },
+		{ "id": "feet", "label": "Boots", "side": "left", "kinds": ["boots"], "placeholder": "boots" },
+		{ "id": "lens", "label": "Lens", "side": "left", "kinds": ["lens"], "placeholder": "hand_lens" },
+		{ "id": "pan", "label": "Pan", "side": "right", "kinds": ["pan"], "placeholder": "tin_pan" },
+		{ "id": "dig", "label": "Shovel", "side": "right", "kinds": ["shovel"], "placeholder": "shovel" },
+		{ "id": "classifier", "label": "Classifier", "side": "right", "kinds": ["classifier"], "placeholder": "fine_mesh_classifier" },
+		{ "id": "camp", "label": "Camp", "side": "right", "kinds": ["tent"], "placeholder": "tent" },
+		{ "id": "buckets", "label": "Buckets", "side": "bottom", "kinds": ["buckets"], "placeholder": "extra_buckets" },
+		{ "id": "barrow", "label": "Barrow", "side": "bottom", "kinds": ["barrow"], "placeholder": "wheelbarrow" }
+	],
+	"pack": [
+		{ "id": "gold", "label": "Gold", "icon": "gold" },
+		{ "id": "paydirt", "label": "Paydirt", "icon": "paydirt" },
+		{ "id": "pan_loads", "label": "Pan loads", "icon": "pan_load" },
+		{ "id": "cash", "label": "Cash", "icon": "cash" }
+	],
+	"placeholder_alpha": 0.22
+}

@@ -71,7 +71,7 @@ func _on_dig_requested(world_position: Vector2) -> void:
 		EventBus.dig_failed.emit("You can't dig here.")
 		return
 	if Inventory.is_paydirt_full():
-		EventBus.dig_failed.emit("Your buckets are full. Classify (C) or pan (Q) them at the river.")
+		EventBus.dig_failed.emit("Your buckets are full. Classify (F) or pan (Q) them at the river.")
 		return
 	var stamina_cost: float = _stamina_cost * ToolCatalog.multiplier(tools, "stamina_cost_multiplier")
 	if not GameState.use_stamina(stamina_cost):

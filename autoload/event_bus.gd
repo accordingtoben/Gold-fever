@@ -51,7 +51,7 @@ signal dug(cell: Vector2i)
 ## A dig was refused; `reason` is player-facing text.
 signal dig_failed(reason: String)
 
-## The player pressed classify (C) while standing at `world_position`.
+## The player pressed classify (F) while standing at `world_position`.
 signal classify_requested(world_position: Vector2)
 ## `buckets` of paydirt were screened down into one pan load of concentrate.
 signal classified(buckets: int)

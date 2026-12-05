@@ -226,10 +226,10 @@ func load_state(data: Dictionary) -> void:
 
 ## Registers default keys for any action not already defined in
 ## Project Settings > Input Map (rebinding there takes precedence):
-## WASD/arrows move, Space dig, C classify, Q pan, R soil sample, T tent,
+## WASD/arrows move, Space dig, F classify, Q pan, R soil sample, T tent,
 ## E interact (shops, tent),
 ## Space tilts the pan in the minigame, H skips the tutorial, M mutes sound,
-## Esc opens the pause menu.
+## C opens the character screen, Esc opens the pause menu.
 func _ensure_input_actions() -> void:
 	var bindings: Dictionary = {
 		"move_left": [KEY_A, KEY_LEFT],
@@ -241,7 +241,8 @@ func _ensure_input_actions() -> void:
 		"pan_tilt": [KEY_SPACE],
 		"interact": [KEY_E],
 		"sample": [KEY_R],
-		"classify": [KEY_C],
+		"classify": [KEY_F],
+		"character": [KEY_C],
 		"tent": [KEY_T],
 		"skip_tutorial": [KEY_H],
 		"mute": [KEY_M],
