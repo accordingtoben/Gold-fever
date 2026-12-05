@@ -125,6 +125,22 @@
 		"description": "Timbers and a hand windlass. Sink a small shaft (K) on dry ground and tunnel for the richer gravel buried deep (E). Mind the cave-ins.",
 		"stats": {}
 	},
+	"water_wheel": {
+		"name": "Water wheel rig",
+		"kind": "water_wheel",
+		"tier": 4,
+		"price": 220,
+		"description": "Set it in the river or a watered ditch (N). Load your buckets into its hopper (E) and walk away: it washes them by itself, day and night.",
+		"stats": {}
+	},
+	"sluice_line": {
+		"name": "Linked sluice boxes",
+		"kind": "sluice_line",
+		"tier": 4,
+		"price": 160,
+		"description": "A line of sluice boxes for your water wheel rig: it washes twice as fast and keeps more of the gold.",
+		"stats": { "rig_speed_multiplier": 2.0, "rig_gold_kept_bonus": 0.04 }
+	},
 	"sluice_box": {
 		"name": "Sluice box",
 		"kind": "sluice",

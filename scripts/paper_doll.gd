@@ -120,10 +120,17 @@ func _build() -> void:
 	centre.add_theme_constant_override("separation", 12)
 	centre.alignment = BoxContainer.ALIGNMENT_CENTER
 	centre.add_child(_doll())
-	var bottom := _row()
+	# Slots under him, wrapped into rows of bottom_slots_per_row.
+	var per_row: int = int(_data.get("bottom_slots_per_row", 6))
+	var bottom := VBoxContainer.new()
+	bottom.add_theme_constant_override("separation", 8)
+	var row: HBoxContainer = null
 	for slot: Dictionary in _data["slots"]:
 		if slot["side"] == "bottom":
-			bottom.add_child(_equipment_slot(slot, by_slot.get(slot["id"], "")))
+			if row == null or row.get_child_count() >= per_row:
+				row = _row()
+				bottom.add_child(row)
+			row.add_child(_equipment_slot(slot, by_slot.get(slot["id"], "")))
 	centre.add_child(bottom)
 	middle.add_child(centre)
 	middle.add_child(_slot_column("right", by_slot))

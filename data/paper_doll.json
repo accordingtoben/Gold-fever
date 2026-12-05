@@ -17,6 +17,8 @@
 		{ "id": "ditch", "label": "Ditch", "side": "bottom", "kinds": ["ditch"], "placeholder": "ditch_and_flume" },
 		{ "id": "long_tom", "label": "Long tom", "side": "bottom", "kinds": ["long_tom"], "placeholder": "long_tom" },
 		{ "id": "coyote", "label": "Coyote", "side": "bottom", "kinds": ["coyote"], "placeholder": "coyote_hole_kit" },
+		{ "id": "wheel", "label": "Wheel", "side": "bottom", "kinds": ["water_wheel"], "placeholder": "water_wheel" },
+		{ "id": "sluice_line", "label": "Sluice line", "side": "bottom", "kinds": ["sluice_line"], "placeholder": "sluice_line" },
 		{ "id": "sluice", "label": "Sluice", "side": "bottom", "kinds": ["sluice"], "placeholder": "sluice_box" }
 	],
 	"pack": [
@@ -26,5 +28,6 @@
 		{ "id": "concentrate", "label": "Concentrate", "icon": "concentrate" },
 		{ "id": "cash", "label": "Cash", "icon": "cash" }
 	],
-	"placeholder_alpha": 0.22
+	"placeholder_alpha": 0.22,
+	"bottom_slots_per_row": 6
 }

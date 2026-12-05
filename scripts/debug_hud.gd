@@ -81,6 +81,7 @@ func _ready() -> void:
 	EventBus.ditch_failed.connect(_show_message)
 	EventBus.long_tom_failed.connect(_show_message)
 	EventBus.coyote_failed.connect(_show_message)
+	EventBus.water_wheel_failed.connect(_show_message)
 	EventBus.dry_wash_started.connect(func(_s: float, _p: Vector2) -> void: _show_message("Winnowing the dirt in your blanket..."))
 	EventBus.panned.connect(_on_panned)
 	EventBus.message.connect(_show_message)
@@ -196,7 +197,7 @@ func _refresh() -> void:
 			roundi(_stamina), roundi(_stamina_max), _buckets, _bucket_capacity, _pan_loads, _concentrates
 		],
 		"Tools: %s" % ", ".join(_tool_names()),
-		"[Space dig  R sample  F classify  Q pan  T tent  B sluice  G rocker  V ditch  L long tom  K coyote  E use  C char  Tab map  M mute  Esc menu]",
+		"[Space dig  R sample  F classify  Q pan  T tent  B sluice  G rocker  V ditch  L tom  K coyote  N wheel  E use  C char  Tab map  M mute  Esc menu]",
 		"[debug: F1 +1g  F2 +$50  F3 next day  F4 new game  F5 save  F6 deposits  F7 +2h  F8 load  F9/F10 tier -/+]",
 	]
 	if _message != "":

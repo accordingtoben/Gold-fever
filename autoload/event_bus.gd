@@ -169,6 +169,17 @@ signal long_tom_failed(reason: String)
 signal long_tom_run_started(seconds: float, long_tom_position: Vector2)
 signal long_tom_ran(buckets: int)
 
+## The water wheel rig (WaterWheelSystem): N sets it in the river or a
+## watered ditch, or packs it; why not. Buckets tipped into its hopper,
+## gold collected from it, and the hopper running empty.
+signal water_wheel_requested(world_position: Vector2, facing: Vector2)
+signal water_wheel_placed(cell: Vector2i)
+signal water_wheel_packed
+signal water_wheel_failed(reason: String)
+signal water_wheel_loaded(buckets: int)
+signal water_wheel_collected(grams: float)
+signal water_wheel_done
+
 ## The rocker (RockerSystem): G sets it up by the river or packs it; E next
 ## to it starts the minigame. While working it: a scoop shovelled in, a
 ## bucket of water poured, a push to rock it. Finished with the gold caught.

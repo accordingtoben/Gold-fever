@@ -21,6 +21,7 @@ from generate_rocker import frame as rocker_frame  # noqa: E402
 from generate_mule import frame as mule_frame  # noqa: E402
 from generate_long_tom import frame as long_tom_frame  # noqa: E402
 from generate_coyote_hole import frame as coyote_frame  # noqa: E402
+from generate_water_wheel import frame as wheel_frame  # noqa: E402
 
 SIZE = 16
 OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "items")
@@ -162,6 +163,26 @@ def long_tom_icon():
 def coyote_hole_kit():
     c = Canvas()
     c.px = [row[:] for row in coyote_frame(0)]
+    return c
+
+
+def water_wheel_icon():
+    c = Canvas()
+    c.px = [row[:] for row in wheel_frame(0)]
+    return c
+
+
+def sluice_line():
+    """Two sluice boxes linked end to end, stepping down."""
+    c = Canvas()
+    box = sluice_frame(0)
+    for i, (ox, oy) in enumerate(((-3, -3), (5, 3))):
+        for y in range(16):
+            for x in range(4, 12):
+                p = box[y][x]
+                tx, ty = x + ox, y + oy
+                if p is not None and 0 <= tx < 16 and 0 <= ty < 16 and (i == 1 or c.px[ty][tx] is None):
+                    c.px[ty][tx] = p
     return c
 
 
@@ -373,6 +394,8 @@ ICONS = {
     "ditch_and_flume": ditch_and_flume,
     "long_tom": long_tom_icon,
     "coyote_hole_kit": coyote_hole_kit,
+    "water_wheel": water_wheel_icon,
+    "sluice_line": sluice_line,
     "concentrate": concentrate,
     "gold": gold,
     "paydirt": paydirt,

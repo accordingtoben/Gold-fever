@@ -204,6 +204,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		EventBus.long_tom_requested.emit(global_position, facing)
 	elif event.is_action_pressed("coyote"):
 		EventBus.coyote_requested.emit(global_position, facing)
+	elif event.is_action_pressed("water_wheel"):
+		EventBus.water_wheel_requested.emit(global_position, facing)
 	elif event.is_action_pressed("pan"):
 		EventBus.pan_requested.emit(global_position)
 	elif event.is_action_pressed("sample"):
@@ -289,7 +291,8 @@ func load_state(data: Dictionary) -> void:
 ## Registers default keys for any action not already defined in
 ## Project Settings > Input Map (rebinding there takes precedence):
 ## WASD/arrows move, Space dig, F classify, Q pan, R soil sample, T tent,
-## B sluice box, G rocker, V ditch, L long tom, K coyote hole, Tab big map,
+## B sluice box, G rocker, V ditch, L long tom, K coyote hole, N water wheel,
+## Tab big map,
 ## E interact (shops, tent),
 ## Space tilts the pan in the minigame, H skips the tutorial, M mutes sound,
 ## C opens the character screen, Esc opens the pause menu.
@@ -312,6 +315,7 @@ func _ensure_input_actions() -> void:
 		"ditch": [KEY_V],
 		"long_tom": [KEY_L],
 		"coyote": [KEY_K],
+		"water_wheel": [KEY_N],
 		"map": [KEY_TAB],
 		"skip_tutorial": [KEY_H],
 		"mute": [KEY_M],

@@ -1,0 +1,8 @@
+{
+	"required_tool_kind": "water_wheel",
+	"hopper_capacity": 24,
+	"buckets_per_hour": 3.0,
+	"gold_kept": 0.9,
+	"max_hours_per_update": 16.0,
+	"turn_frames_per_second": 6
+}
