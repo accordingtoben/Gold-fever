@@ -179,6 +179,10 @@ signal water_wheel_failed(reason: String)
 signal water_wheel_loaded(buckets: int)
 signal water_wheel_collected(grams: float)
 signal water_wheel_done
+## Quicksilver (GameState): poisoning built up by retorting amalgam, and the
+## symptom it causes ("" if none); a new, worse symptom has set in.
+signal quicksilver_exposure_changed(exposure: float, symptom: String)
+signal quicksilver_poisoned(symptom: String)
 
 ## The rocker (RockerSystem): G sets it up by the river or packs it; E next
 ## to it starts the minigame. While working it: a scoop shovelled in, a

@@ -141,6 +141,14 @@
 		"description": "A line of sluice boxes for your water wheel rig: it washes twice as fast and keeps more of the gold.",
 		"stats": { "rig_speed_multiplier": 2.0, "rig_gold_kept_bonus": 0.04 }
 	},
+	"quicksilver_kit": {
+		"name": "Quicksilver flask",
+		"kind": "quicksilver",
+		"tier": 4,
+		"price": 90,
+		"description": "Quicksilver in your water wheel rig's riffles catches the fine gold. Cooking it off the gold poisons you a little each time: watch for shaky hands.",
+		"stats": {}
+	},
 	"sluice_box": {
 		"name": "Sluice box",
 		"kind": "sluice",

@@ -1,0 +1,12 @@
+{
+	"required_tool_kind": "quicksilver",
+	"rig_gold_kept_bonus": 0.05,
+	"exposure_per_gram_retorted": 0.03,
+	"exposure_max": 1.5,
+	"exposure_recovery_per_day": 0.04,
+	"symptoms": [
+		{ "at": 0.3, "name": "shaky hands", "stamina_penalty": 0.15, "warning": "Your gums ache and your hands shake. That's the quicksilver: go easy on it for a while." },
+		{ "at": 0.6, "name": "quicksilver sick", "stamina_penalty": 0.35, "warning": "You're weak and trembling: quicksilver poisoning. Stop retorting until it passes." },
+		{ "at": 1.0, "name": "badly poisoned", "stamina_penalty": 0.6, "warning": "You're badly poisoned by quicksilver and can barely lift a shovel. It will take many days to pass." }
+	]
+}

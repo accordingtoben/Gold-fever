@@ -11,9 +11,13 @@ extends Node2D
 ## tool) make it faster and keep more ("rig_speed_multiplier",
 ## "rig_gold_kept_bonus" in data/tools.json). It stops if its water does:
 ## a wheel in a ditch that runs dry stands still until the water's back.
+## With a quicksilver flask (data/quicksilver.json) you can put quicksilver
+## in the riffles: it catches more of the fine gold as amalgam, but cooking
+## the quicksilver off when you collect poisons you a little (GameState).
 ## Everything about it is saved. Numbers live in res://data/water_wheel.json.
 
 const DATA_PATH: String = "res://data/water_wheel.json"
+const QUICKSILVER_PATH: String = "res://data/quicksilver.json"
 const SHEET_PATH: String = "res://assets/sprites/water_wheel.png"
 const TURN_FRAMES: int = 4
 const FRAME_STILL: int = 4
@@ -25,6 +29,7 @@ const PANEL_WIDTH: float = 400.0
 const FOUR_DIRS: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 
 var _data: Dictionary = {}
+var _quicksilver: Dictionary = {}
 var _map: WorldMap
 var _modal_open: bool = false
 
@@ -40,6 +45,10 @@ var _hopper: Array[float] = []
 var _progress: float = 0.0
 ## Gold washed out and caught, waiting to be collected (grams).
 var _caught: float = 0.0
+## Of _caught, the grams caught as amalgam (with quicksilver in the riffles).
+var _amalgam: float = 0.0
+## The player's choice: quicksilver in the riffles (needs the flask).
+var _use_quicksilver: bool = false
 ## Game hours (day * 24 + time of day) when it last caught up.
 var _last_hours: float = -1.0
 
@@ -51,6 +60,7 @@ func _ready() -> void:
 	add_to_group("saveable")
 	y_sort_enabled = true
 	_data = DataLoader.load_json(DATA_PATH)
+	_quicksilver = DataLoader.load_json(QUICKSILVER_PATH)
 	_ui_layer = CanvasLayer.new()
 	_ui_layer.layer = 6 # like the shop windows
 	add_child(_ui_layer)
@@ -104,11 +114,15 @@ func _catch_up() -> void:
 		return
 	var tools: Array[String] = Inventory.get_tools()
 	var buckets: float = hours * float(_data["buckets_per_hour"]) * ToolCatalog.multiplier(tools, "rig_speed_multiplier")
-	var kept: float = minf(float(_data["gold_kept"]) + ToolCatalog.bonus(tools, "rig_gold_kept_bonus"), 1.0)
+	var kept: float = _gold_kept()
+	var amalgam: bool = _quicksilver_on()
 	var was_full: int = _hopper.size()
 	while buckets > 0.0 and not _hopper.is_empty():
 		var step: float = minf(buckets, 1.0 - _progress)
-		_caught += _hopper[0] * step * kept
+		var grams: float = _hopper[0] * step * kept
+		_caught += grams
+		if amalgam:
+			_amalgam += grams
 		_progress += step
 		buckets -= step
 		if _progress >= 0.999:
@@ -116,6 +130,34 @@ func _catch_up() -> void:
 			_progress = 0.0
 	if was_full > 0 and _hopper.is_empty():
 		EventBus.water_wheel_done.emit()
+
+
+## Share of the gold it keeps, with linked sluice boxes and quicksilver.
+func _gold_kept() -> float:
+	var kept: float = float(_data["gold_kept"]) + ToolCatalog.bonus(Inventory.get_tools(), "rig_gold_kept_bonus")
+	if _quicksilver_on():
+		kept += float(_quicksilver["rig_gold_kept_bonus"])
+	return minf(kept, 1.0)
+
+
+func _has_quicksilver() -> bool:
+	return ToolCatalog.has_kind(Inventory.get_tools(), str(_quicksilver["required_tool_kind"]))
+
+
+func _quicksilver_on() -> bool:
+	return _use_quicksilver and _has_quicksilver()
+
+
+## Hands over the gold caught as a concentrate pan. Any amalgam is
+## retorted first: the quicksilver is cooked off, and you breathe it in.
+func _hand_over_caught() -> void:
+	if _caught <= 0.0:
+		return
+	Inventory.add_concentrate(_caught)
+	if _amalgam > 0.0:
+		GameState.add_quicksilver_exposure(_amalgam)
+	_caught = 0.0
+	_amalgam = 0.0
 
 
 # --- Setting up and packing ---
@@ -190,9 +232,7 @@ func _pack() -> void:
 	var spilled: int = _hopper.size() - returned
 	_hopper.clear()
 	_progress = 0.0
-	if _caught > 0.0:
-		Inventory.add_concentrate(_caught)
-		_caught = 0.0
+	_hand_over_caught()
 	_placed = false
 	_map.set_object(_cell, "")
 	if _node != null:
@@ -245,7 +285,7 @@ func _build_window() -> void:
 
 	var tools: Array[String] = Inventory.get_tools()
 	var rate: float = float(_data["buckets_per_hour"]) * ToolCatalog.multiplier(tools, "rig_speed_multiplier")
-	var kept: float = minf(float(_data["gold_kept"]) + ToolCatalog.bonus(tools, "rig_gold_kept_bonus"), 1.0)
+	var kept: float = _gold_kept()
 	_label(box, "WATER WHEEL RIG", 20)
 	_label(box, "Load it and walk away: it washes %s bucket%s an hour, day and night, and keeps %d%% of the gold." \
 		% [_number(rate), "" if is_equal_approx(rate, 1.0) else "s", roundi(kept * 100.0)])
@@ -277,10 +317,26 @@ func _build_window() -> void:
 	load.pressed.connect(_load.bind(load_count))
 	box.add_child(load)
 
+	if _has_quicksilver():
+		var mercury := Button.new()
+		mercury.text = "Quicksilver in the riffles: %s" % ("ON" if _use_quicksilver else "OFF")
+		mercury.tooltip_text = "Catches %d%% more of the fine gold, but retorting it poisons you." \
+			% roundi(float(_quicksilver["rig_gold_kept_bonus"]) * 100.0)
+		mercury.pressed.connect(func() -> void:
+			_catch_up() # the switch counts from now
+			_use_quicksilver = not _use_quicksilver
+			_build_window())
+		box.add_child(mercury)
+		if GameState.quicksilver_symptom() != "":
+			_label(box, "You're suffering from the quicksilver (%s)." % GameState.quicksilver_symptom())
+
 	var collect := Button.new()
 	if _caught <= 0.0:
 		collect.text = "Nothing caught yet"
 		collect.disabled = true
+	elif _amalgam > 0.0:
+		collect.text = "Retort the amalgam and collect the gold (%.2f g)" % _caught
+		collect.tooltip_text = "Cooking the quicksilver off the gold: you'll breathe some of it in."
 	else:
 		collect.text = "Collect the gold caught (%.2f g) as a concentrate pan" % _caught
 	collect.pressed.connect(_collect)
@@ -317,10 +373,12 @@ func _load(count: int) -> void:
 
 
 func _collect() -> void:
-	Inventory.add_concentrate(_caught)
-	EventBus.water_wheel_collected.emit(_caught)
-	EventBus.message.emit("You clean %.2f g of gold out of the rig into a concentrate pan. Pan it out (Q)." % _caught)
-	_caught = 0.0
+	var grams: float = _caught
+	var retorted: bool = _amalgam > 0.0
+	EventBus.message.emit(("You cook the quicksilver off the amalgam and" if retorted else "You") +
+		" clean %.2f g of gold out of the rig into a concentrate pan. Pan it out (Q)." % grams)
+	_hand_over_caught() # may warn about poisoning, after the message above
+	EventBus.water_wheel_collected.emit(grams)
 	_build_window()
 
 
@@ -354,7 +412,8 @@ func save_key() -> String:
 
 func save_state() -> Dictionary:
 	_catch_up()
-	return { "placed": _placed, "cell": _cell, "hopper": _hopper.duplicate(), "progress": _progress, "caught": _caught }
+	return { "placed": _placed, "cell": _cell, "hopper": _hopper.duplicate(), "progress": _progress, "caught": _caught,
+		"amalgam": _amalgam, "use_quicksilver": _use_quicksilver }
 
 
 func load_state(data: Dictionary) -> void:
@@ -371,6 +430,8 @@ func load_state(data: Dictionary) -> void:
 		_hopper.append(float(grams))
 	_progress = float(data.get("progress", 0.0))
 	_caught = float(data.get("caught", 0.0))
+	_amalgam = float(data.get("amalgam", 0.0))
+	_use_quicksilver = bool(data.get("use_quicksilver", false))
 	if bool(data.get("placed", false)) and _map != null:
 		_place(data["cell"] as Vector2i)
 	_last_hours = _now_hours()

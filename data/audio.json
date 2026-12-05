@@ -39,6 +39,7 @@
 		"long_tom_packed": "rattle",
 		"long_tom_ran": "rattle",
 		"water_wheel_failed": "fail",
+		"quicksilver_poisoned": "fail",
 		"water_wheel_placed": "splash",
 		"water_wheel_packed": "splash",
 		"water_wheel_loaded": "rattle",

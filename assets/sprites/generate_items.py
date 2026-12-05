@@ -186,6 +186,22 @@ def sluice_line():
     return c
 
 
+def quicksilver_kit():
+    """A wrought-iron quicksilver flask with a bead of quicksilver beside it."""
+    c = Canvas()
+    iron, iron_dark, iron_lit = rgb(78, 80, 90), rgb(54, 56, 64), rgb(132, 136, 148)
+    c.poly([(4, 6), (11, 6), (12, 8), (12, 14), (3, 14), (3, 8)], iron)
+    c.poly([(9, 7), (11, 7), (12, 9), (12, 14), (9, 14)], iron_dark)
+    c.line(4, 8, 4, 12, iron_lit)
+    c.poly([(6, 2), (9, 2), (9, 6), (6, 6)], iron)          # neck
+    c.poly([(5.5, 1), (9.5, 1), (9.5, 2.5), (5.5, 2.5)], rgb(160, 120, 70))  # plug
+    c.line(4, 10, 11, 10, iron_dark)                        # band
+    c.set(13, 13, rgb(210, 216, 226))                       # a bead of quicksilver
+    c.set(14, 13, rgb(170, 176, 188))
+    c.set(13, 12, rgb(244, 248, 252))
+    return c.outline()
+
+
 def ditch_and_flume():
     """A short wooden flume on a trestle, water running along it."""
     c = Canvas()
@@ -396,6 +412,7 @@ ICONS = {
     "coyote_hole_kit": coyote_hole_kit,
     "water_wheel": water_wheel_icon,
     "sluice_line": sluice_line,
+    "quicksilver_kit": quicksilver_kit,
     "concentrate": concentrate,
     "gold": gold,
     "paydirt": paydirt,
