@@ -20,6 +20,7 @@
 [ext_resource type="Script" uid="uid://dwn3hslsvrwe8" path="res://scripts/building_layer.gd" id="18_dp3eg"]
 [ext_resource type="Script" uid="uid://b507jb1idg5i1" path="res://scripts/sluice_system.gd" id="19_0ld40"]
 [ext_resource type="Script" uid="uid://dy133nf648ygo" path="res://scripts/minimap.gd" id="20_gqmmt"]
+[ext_resource type="Script" uid="uid://dpw4gpmoeka7c" path="res://scripts/morning_card.gd" id="21_yc10j"]
 
 [node name="Main" type="Node2D" unique_id=1732344502]
 y_sort_enabled = true
@@ -82,3 +83,6 @@ script = ExtResource("19_0ld40")
 
 [node name="Minimap" type="CanvasLayer" parent="." unique_id=1161477054]
 script = ExtResource("20_gqmmt")
+
+[node name="MorningCard" type="CanvasLayer" parent="." unique_id=1394609842]
+script = ExtResource("21_yc10j")

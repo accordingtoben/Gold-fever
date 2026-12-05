@@ -1,0 +1,11 @@
+{
+	"text_fade_in_seconds": 0.7,
+	"hold_seconds": 2.2,
+	"fade_out_seconds": 1.6,
+	"day_font_size": 64,
+	"line_font_size": 28,
+	"title_color": "#f0c850",
+	"text_color": "#f2e6c8",
+	"up_color": "#7fd17f",
+	"down_color": "#e07a6a"
+}
