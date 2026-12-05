@@ -8,5 +8,9 @@
 	"bank_width": 1.5,
 	"meander_amplitude": 10.0,
 	"meander_frequency": 0.08,
-	"wobble": 3.0
+	"wobble": 3.0,
+	"tree_chance_open": 0.015,
+	"tree_chance_grove": 0.45,
+	"tree_grove_frequency": 0.06,
+	"tree_town_clearance": 2
 }

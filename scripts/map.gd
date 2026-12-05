@@ -2,8 +2,10 @@ class_name WorldMap
 extends TileMapLayer
 ## Generates the overworld: grass with a meandering river running north to
 ## south, edged by sandy banks, and a small town on the west edge with an
-## assay office and a general store. Water and buildings block movement;
-## the map edge is walled. The player starts in town.
+## assay office and a general store, with trees scattered in groves across
+## the grass. Water and buildings block movement; the map edge is walled.
+## The player starts in town. This script only decides where trees stand
+## (get_tree_cells); TreeLayer draws them and gives them trunks to bump into.
 ## The tileset and its placeholder art are built in code, so no editor setup
 ## is needed beyond attaching this script to a TileMapLayer.
 ## Settings are loaded from res://data/map.json ("seed": 0 = random each run).
@@ -50,6 +52,8 @@ var map_seed: int = 0
 var _terrain: PackedByteArray = PackedByteArray()
 ## Cells that have been dug (Vector2i -> true), for saving.
 var _dug: Dictionary = {}
+## Cells with a tree on them (Vector2i -> true). Rebuilt from the seed.
+var _trees: Dictionary = {}
 
 
 func _ready() -> void:
@@ -72,6 +76,7 @@ func _ready() -> void:
 	tile_set = _build_tileset(rng)
 	_generate_terrain(data, rng)
 	_place_town()
+	_place_trees(data)
 	_paint()
 	_add_building_labels()
 	_build_edge_walls()
@@ -115,10 +120,21 @@ func is_near_water(cell: Vector2i) -> bool:
 	return false
 
 
-## Only open ground (grass and riverbank) can be dug; not town or water.
+## Only open ground (grass and riverbank) can be dug; not town, water, or
+## a tree's roots.
 func is_diggable(cell: Vector2i) -> bool:
 	var t: int = get_terrain(cell)
-	return t == Terrain.GRASS or t == Terrain.BANK
+	return (t == Terrain.GRASS or t == Terrain.BANK) and not has_tree(cell)
+
+
+func has_tree(cell: Vector2i) -> bool:
+	return _trees.has(cell)
+
+
+func get_tree_cells() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	cells.assign(_trees.keys())
+	return cells
 
 
 ## Id of a building ("assay", "store") on or next to `cell`, or "" if none.
@@ -211,6 +227,35 @@ func _place_town() -> void:
 		for y: int in 2:
 			for x: int in 2:
 				_set_terrain(top_left + Vector2i(x, y), BUILDINGS[id]["terrain"])
+
+
+## Scatters trees over grass, denser in groves (a noise map), never in or
+## right around town. No two trees are side by side, so there's always a
+## diagonal gap wide enough to walk through. Uses its own seed derived from
+## the map seed, so the river and deposits for a seed don't change.
+func _place_trees(data: Dictionary) -> void:
+	_trees.clear()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("trees:%d" % map_seed)
+	var groves := FastNoiseLite.new()
+	groves.seed = rng.randi()
+	groves.frequency = float(data["tree_grove_frequency"])
+	var chance_open: float = float(data["tree_chance_open"])
+	var chance_grove: float = float(data["tree_chance_grove"])
+	var clearance: int = int(data["tree_town_clearance"])
+	var town := Rect2i(_town_origin() - Vector2i(clearance, clearance),
+		Vector2i(TOWN_SIZE + clearance * 2, TOWN_SIZE + clearance * 2))
+
+	for y: int in height:
+		for x: int in width:
+			var cell := Vector2i(x, y)
+			if get_terrain(cell) != Terrain.GRASS or town.has_point(cell):
+				continue
+			if has_tree(cell + Vector2i.LEFT) or has_tree(cell + Vector2i.UP):
+				continue # keep a walkable gap
+			var grove: float = clampf(groves.get_noise_2d(x, y) * 2.0, 0.0, 1.0)
+			if rng.randf() < lerpf(chance_open, chance_grove, grove):
+				_trees[cell] = true
 
 
 ## A name sign above each building.

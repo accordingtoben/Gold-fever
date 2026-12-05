@@ -14,8 +14,10 @@
 [ext_resource type="Script" uid="uid://c7ki0atmgfg7t" path="res://scripts/audio_manager.gd" id="12_eb6dy"]
 [ext_resource type="Script" uid="uid://dsyiixcm3q2k6" path="res://scripts/pause_menu.gd" id="13_trceg"]
 [ext_resource type="Script" uid="uid://bdnq0c68bkd1w" path="res://scripts/classifying_system.gd" id="14_a8y0u"]
+[ext_resource type="Script" uid="uid://c5sfbj7lrwemh" path="res://scripts/tree_layer.gd" id="15_jkv2x"]
 
 [node name="Main" type="Node2D" unique_id=1732344502]
+y_sort_enabled = true
 
 [node name="Map" type="TileMapLayer" parent="." unique_id=172385391]
 script = ExtResource("1_0wfyh")
@@ -57,3 +59,6 @@ script = ExtResource("13_trceg")
 
 [node name="ClassifyingSystem" type="Node" parent="." unique_id=1682669779]
 script = ExtResource("14_a8y0u")
+
+[node name="Trees" type="Node2D" parent="." unique_id=686718012]
+script = ExtResource("15_jkv2x")
