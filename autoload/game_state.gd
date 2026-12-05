@@ -173,6 +173,14 @@ func advance_day() -> void:
 	_drift_gold_price()
 
 
+## Slept until morning somewhere rougher than a bed: a new day, with
+## `stamina_fraction` of full stamina.
+func rest_until_morning(stamina_fraction: float) -> void:
+	advance_day()
+	stamina = stamina_max * clampf(stamina_fraction, 0.0, 1.0)
+	EventBus.stamina_changed.emit(stamina, stamina_max)
+
+
 ## Stayed out past collapse_hour: next morning in town, short on stamina.
 func _collapse() -> void:
 	advance_day()

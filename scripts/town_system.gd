@@ -32,8 +32,9 @@ func _on_interact_requested(world_position: Vector2) -> void:
 		return
 	var building: String = _map.get_building_near(_map.world_to_cell(world_position))
 	if building == "":
-		EventBus.message.emit("Nothing to interact with here.")
-		return
+		if _map.get_object_near(_map.world_to_cell(world_position)) == "":
+			EventBus.message.emit("Nothing to interact with here.")
+		return # (the camp handles the tent)
 	_open_id = building
 	EventBus.modal_opened.emit()
 	EventBus.clock_paused.emit(true)

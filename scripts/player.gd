@@ -5,6 +5,8 @@ extends CharacterBody2D
 ## way you walk and plays a walk cycle while moving. While a dig is in
 ## progress (EventBus.dig_started) the miner stands still and swings the
 ## shovel, sending EventBus.dig_stroke each time it hits the ground.
+## Sleeping in the tent (CampSystem): he walks to the door and vanishes
+## inside, then in the morning climbs out and walks clear of it.
 ## Sends dig/classify/pan/sample/interact requests on EventBus; stands still while a
 ## minigame or shop window is open.
 ## Tuning values are loaded from res://data/player.json.
@@ -29,6 +31,8 @@ const WALK_CYCLE: Array[int] = [1, 0, 2, 0]
 const SPRITE_OFFSET: Vector2 = Vector2(0, -4)
 ## Slower than this (pixels/second) counts as standing still.
 const WALK_MIN_SPEED: float = 10.0
+## How long it takes to duck into / out of the tent.
+const TENT_FADE_SECONDS: float = 0.35
 
 var move_speed: float = 0.0
 var acceleration: float = 0.0
@@ -43,6 +47,8 @@ var _dig_column: int = -1
 ## Which way to dig: the dig frames only face left or right, so this keeps
 ## the last sideways direction walked (-1 left, 1 right).
 var _dig_side: int = 1
+## Walking under script control (into or out of the tent).
+var _auto_walking: bool = false
 
 ## Last non-zero direction moved; later steps use this for dig/pan targeting.
 var facing: Vector2 = Vector2.DOWN
@@ -52,6 +58,7 @@ var _busy: bool = false
 
 @onready var camera: Camera2D = $Camera2D
 @onready var sprite: Sprite2D = $Sprite2D
+@onready var collision: CollisionShape2D = $CollisionShape2D
 
 
 func _ready() -> void:
@@ -63,6 +70,8 @@ func _ready() -> void:
 	EventBus.dig_started.connect(_on_dig_started)
 	EventBus.dug.connect(func(_cell: Vector2i) -> void: _digging = false)
 	EventBus.dig_cancelled.connect(func() -> void: _digging = false)
+	EventBus.camp_sleep_started.connect(_on_camp_sleep_started)
+	EventBus.camp_sleep_finished.connect(_on_camp_sleep_finished)
 	var data: Dictionary = DataLoader.load_json(DATA_PATH)
 	move_speed = float(data["move_speed"])
 	acceleration = float(data["acceleration"])
@@ -126,7 +135,7 @@ func _animate(delta: float) -> void:
 		row = ROW_UP if facing.y < 0.0 else ROW_DOWN
 
 	var column: int = 0
-	if velocity.length() > WALK_MIN_SPEED:
+	if velocity.length() > WALK_MIN_SPEED or _auto_walking:
 		_walk_time += delta
 		column = WALK_CYCLE[floori(_walk_time * walk_fps) % WALK_CYCLE.size()]
 	else:
@@ -141,12 +150,49 @@ func _unhandled_input(event: InputEvent) -> void:
 		EventBus.dig_requested.emit(global_position)
 	elif event.is_action_pressed("classify"):
 		EventBus.classify_requested.emit(global_position)
+	elif event.is_action_pressed("tent"):
+		EventBus.tent_requested.emit(global_position, facing)
 	elif event.is_action_pressed("pan"):
 		EventBus.pan_requested.emit(global_position)
 	elif event.is_action_pressed("sample"):
 		EventBus.sample_requested.emit(global_position)
 	elif event.is_action_pressed("interact"):
 		EventBus.interact_requested.emit(global_position)
+
+
+# --- Tent ---
+
+func _on_camp_sleep_started(door: Vector2) -> void:
+	collision.disabled = true # step through the tent's own blocking box
+	await _walk_to(door)
+	var fade_out := create_tween()
+	fade_out.tween_property(sprite, "modulate:a", 0.0, TENT_FADE_SECONDS)
+	await fade_out.finished
+	EventBus.player_in_tent.emit()
+
+
+func _on_camp_sleep_finished(door: Vector2, outside: Vector2) -> void:
+	global_position = door
+	facing = Vector2.DOWN
+	var fade_in := create_tween()
+	fade_in.tween_property(sprite, "modulate:a", 1.0, TENT_FADE_SECONDS)
+	await fade_in.finished
+	await _walk_to(outside)
+	collision.disabled = false
+	EventBus.player_left_tent.emit()
+
+
+## Walks (with the walk animation) straight to `target` at normal speed.
+func _walk_to(target: Vector2) -> void:
+	var to_target: Vector2 = target - global_position
+	if to_target.length() < 1.0:
+		return
+	facing = to_target.normalized()
+	_auto_walking = true
+	var walk := create_tween()
+	walk.tween_property(self, "global_position", target, to_target.length() / move_speed)
+	await walk.finished
+	_auto_walking = false
 
 
 ## Moves to the spawn point, keeps the camera inside the map, and snaps the
@@ -180,7 +226,8 @@ func load_state(data: Dictionary) -> void:
 
 ## Registers default keys for any action not already defined in
 ## Project Settings > Input Map (rebinding there takes precedence):
-## WASD/arrows move, Space dig, C classify, Q pan, R soil sample, E interact (shops),
+## WASD/arrows move, Space dig, C classify, Q pan, R soil sample, T tent,
+## E interact (shops, tent),
 ## Space tilts the pan in the minigame, H skips the tutorial, M mutes sound,
 ## Esc opens the pause menu.
 func _ensure_input_actions() -> void:
@@ -195,6 +242,7 @@ func _ensure_input_actions() -> void:
 		"interact": [KEY_E],
 		"sample": [KEY_R],
 		"classify": [KEY_C],
+		"tent": [KEY_T],
 		"skip_tutorial": [KEY_H],
 		"mute": [KEY_M],
 		"pause_menu": [KEY_ESCAPE],

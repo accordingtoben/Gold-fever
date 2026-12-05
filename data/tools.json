@@ -54,6 +54,13 @@
 		"description": "A bigger screen: classify 2 more buckets into each pan.",
 		"stats": { "classify_buckets_bonus": 2 }
 	},
+	"tent": {
+		"name": "Tent",
+		"kind": "tent",
+		"price": 35,
+		"description": "Pitch it anywhere (T) and sleep out in the field (E) instead of walking back to town.",
+		"stats": {}
+	},
 	"extra_buckets": {
 		"name": "Extra buckets",
 		"kind": "buckets",

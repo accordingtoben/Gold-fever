@@ -106,6 +106,22 @@ signal rested
 ## A tool or upgrade was bought at the general store.
 signal tool_bought(tool_id: String)
 
+## The player pressed the tent key (T): pitch the tent in front of them,
+## or pack it up if they're next to it.
+signal tent_requested(world_position: Vector2, facing: Vector2)
+signal tent_pitched(cell: Vector2i)
+signal tent_packed
+## Pitching / packing was refused; `reason` is player-facing text.
+signal tent_failed(reason: String)
+## Sleeping in the tent: the player walks to `door` and climbs in...
+signal camp_sleep_started(door: Vector2)
+## ...and tells the camp once they're inside (hidden).
+signal player_in_tent
+## Morning: the player climbs out at `door` and walks to `outside`...
+signal camp_sleep_finished(door: Vector2, outside: Vector2)
+## ...and tells the camp once they're out and can move again.
+signal player_left_tent
+
 ## Mute / unmute all sound (the Esc menu's Sound button).
 signal mute_toggle_requested
 

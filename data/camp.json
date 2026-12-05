@@ -1,0 +1,7 @@
+{
+	"required_tool_kind": "tent",
+	"stamina_fraction": 0.75,
+	"sleep_seconds": 3.5,
+	"zz_interval_seconds": 0.6,
+	"fade_seconds": 1.2
+}

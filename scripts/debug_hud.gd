@@ -65,6 +65,7 @@ func _ready() -> void:
 	EventBus.classified.connect(func(buckets: int) -> void:
 		_show_message("You classify %d buckets down into one pan load." % buckets))
 	EventBus.classify_failed.connect(_show_message)
+	EventBus.tent_failed.connect(_show_message)
 	EventBus.dig_failed.connect(_show_message)
 	EventBus.pan_failed.connect(_show_message)
 	EventBus.panned.connect(_on_panned)
@@ -177,7 +178,7 @@ func _refresh() -> void:
 			roundi(_stamina), roundi(_stamina_max), _buckets, _bucket_capacity, _pan_loads
 		],
 		"Tools: %s" % ", ".join(_tool_names()),
-		"[Space dig  R sample  C classify, Q pan (at water)  E use building  M mute  Esc menu  |  debug: F1 +1g  F2 +$50  F3 next day  F4 new game  F6 deposits  F7 +2h  F9 save  F10 load]",
+		"[Space dig  R sample  C classify, Q pan (at water)  T tent  E use building/tent  M mute  Esc menu  |  debug: F1 +1g  F2 +$50  F3 next day  F4 new game  F6 deposits  F7 +2h  F9 save  F10 load]",
 	]
 	if _message != "":
 		lines.append(_message)

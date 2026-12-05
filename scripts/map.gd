@@ -54,6 +54,9 @@ var _terrain: PackedByteArray = PackedByteArray()
 var _dug: Dictionary = {}
 ## Cells with a tree on them (Vector2i -> true). Rebuilt from the seed.
 var _trees: Dictionary = {}
+## Things the player put down, such as the tent (Vector2i -> id). Whoever
+## places one saves it; the map only answers questions about them.
+var _objects: Dictionary = {}
 
 
 func _ready() -> void:
@@ -124,7 +127,31 @@ func is_near_water(cell: Vector2i) -> bool:
 ## a tree's roots.
 func is_diggable(cell: Vector2i) -> bool:
 	var t: int = get_terrain(cell)
-	return (t == Terrain.GRASS or t == Terrain.BANK) and not has_tree(cell)
+	return (t == Terrain.GRASS or t == Terrain.BANK) and not has_tree(cell) and not _objects.has(cell)
+
+
+## True if the player can stand on `cell`: in the map, not water or a
+## building, no tree trunk and nothing placed there.
+func is_walkable(cell: Vector2i) -> bool:
+	return is_in_bounds(cell) and not (get_terrain(cell) in BLOCKING) and not has_tree(cell) and not _objects.has(cell)
+
+
+## Marks `cell` as holding a placed object (`id`, e.g. "tent"); "" clears it.
+func set_object(cell: Vector2i, id: String) -> void:
+	if id == "":
+		_objects.erase(cell)
+	else:
+		_objects[cell] = id
+
+
+## Id of a placed object on or next to `cell`, or "" if none.
+func get_object_near(cell: Vector2i) -> String:
+	for dy: int in range(-1, 2):
+		for dx: int in range(-1, 2):
+			var id: String = _objects.get(cell + Vector2i(dx, dy), "")
+			if id != "":
+				return id
+	return ""
 
 
 func has_tree(cell: Vector2i) -> bool:

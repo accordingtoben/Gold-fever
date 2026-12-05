@@ -223,6 +223,16 @@ def rattle():
     return gain(mix(mix(*shakes), gain(slosh, 1.2)), 0.5)
 
 
+def canvas():
+    """Tent canvas being shaken out / folded: a couple of soft flaps."""
+    flaps = []
+    for k, (at, length) in enumerate(((0.0, 0.18), (0.2, 0.22), (0.45, 0.16))):
+        body = lowpass(lowpass(noise(length), 0.35), 0.5)
+        flutter = [s * (0.6 + 0.4 * math.sin(2 * math.pi * 28 * i / RATE)) for i, s in enumerate(body)]
+        flaps.append(concat(silence(at), gain(envelope(flutter, 0.01, 1.8), 1.0 - 0.2 * k)))
+    return gain(mix(*flaps), 0.8)
+
+
 def ambience_river(seconds=6.0):
     """Seamless loop: soft brown-ish noise, crossfaded end-to-start."""
     n = int(RATE * seconds)
@@ -249,4 +259,5 @@ if __name__ == "__main__":
     write("collapse.wav", collapse())
     write("ambience_river.wav", ambience_river())
     write("swish.wav", swish())
-    write("rattle.wav", rattle())  # new sounds go last so the others don't change
+    write("rattle.wav", rattle())
+    write("canvas.wav", canvas())  # new sounds go last so the others don't change
