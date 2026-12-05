@@ -46,7 +46,7 @@ Players start with minimal gear (tin pan, shovel) and upgrade over time.
 
 \## Build order (check off as done)
 
-\- \[ ] 1. Player movement and camera
+\- \[x] 1. Player movement and camera
 
 \- \[ ] 2. Tilemap map with a river
 
