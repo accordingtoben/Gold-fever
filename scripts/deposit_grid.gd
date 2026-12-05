@@ -35,6 +35,12 @@ func _ready() -> void:
 
 # --- Public queries (digging, panning, clues and prospecting use these) ---
 
+## The map this grid was built for (so listeners of deposits_generated
+## don't depend on signal order to get it).
+func get_map() -> WorldMap:
+	return _map
+
+
 func get_richness(cell: Vector2i) -> float:
 	if not _in_bounds(cell):
 		return 0.0

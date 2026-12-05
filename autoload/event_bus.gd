@@ -39,6 +39,17 @@ signal panned(grams: float, fraction: float)
 ## A pan was refused; `reason` is player-facing text.
 signal pan_failed(reason: String)
 
+## Clues (black sand, quartz outcrops, tailings) were placed on the map.
+signal clues_generated(layer: ClueLayer)
+
+## The player pressed sample (R) while standing at `world_position`.
+signal sample_requested(world_position: Vector2)
+## A soil sample was read: `reading` is the band name (e.g. "Fair colour"),
+## `clue` the visible clue on that cell ("" if none).
+signal sampled(cell: Vector2i, reading: String, clue: String)
+## A sample was refused; `reason` is player-facing text.
+signal sample_failed(reason: String)
+
 ## A minigame or shop window took over input (player should stop moving,
 ## no digging), and gave it back.
 signal modal_opened

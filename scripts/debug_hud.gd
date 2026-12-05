@@ -57,6 +57,8 @@ func _ready() -> void:
 	EventBus.pan_failed.connect(_show_message)
 	EventBus.panned.connect(_on_panned)
 	EventBus.message.connect(_show_message)
+	EventBus.sample_failed.connect(_show_message)
+	EventBus.sampled.connect(_on_sampled)
 	EventBus.gold_price_changed.connect(_on_gold_price_changed)
 	_refresh()
 
@@ -96,6 +98,13 @@ func _on_paydirt_changed(buckets: int, capacity: int) -> void:
 func _on_gold_price_changed(price: float) -> void:
 	_gold_price = price
 	_refresh()
+
+
+func _on_sampled(_cell: Vector2i, reading: String, clue: String) -> void:
+	var text: String = "Soil sample: %s" % reading
+	if clue != "":
+		text += "  (You notice %s here.)" % clue
+	_show_message(text)
 
 
 func _on_dug(_cell: Vector2i) -> void:
@@ -139,7 +148,7 @@ func _refresh() -> void:
 			roundi(_stamina), roundi(_stamina_max), _buckets, _bucket_capacity
 		],
 		"Tools: %s" % ", ".join(_tool_names()),
-		"[Space dig  Q pan (at water)  E use building  |  debug: F1 +1g  F2 +$50  F3 next day  F4 new game  F6 deposits]",
+		"[Space dig  R sample  Q pan (at water)  E use building  |  debug: F1 +1g  F2 +$50  F3 next day  F4 new game  F6 deposits]",
 	]
 	if _message != "":
 		lines.append(_message)

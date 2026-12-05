@@ -1,7 +1,7 @@
 extends CharacterBody2D
 ## Top-down player: 8-direction movement with acceleration/friction,
 ## and a smoothed follow camera (child node "Camera2D").
-## Sends dig/pan/interact requests on EventBus; stands still while a
+## Sends dig/pan/sample/interact requests on EventBus; stands still while a
 ## minigame or shop window is open.
 ## Tuning values are loaded from res://data/player.json.
 
@@ -59,6 +59,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		EventBus.dig_requested.emit(global_position)
 	elif event.is_action_pressed("pan"):
 		EventBus.pan_requested.emit(global_position)
+	elif event.is_action_pressed("sample"):
+		EventBus.sample_requested.emit(global_position)
 	elif event.is_action_pressed("interact"):
 		EventBus.interact_requested.emit(global_position)
 
@@ -77,8 +79,8 @@ func _on_spawn_requested(world_position: Vector2, world_bounds: Rect2) -> void:
 
 ## Registers default keys for any action not already defined in
 ## Project Settings > Input Map (rebinding there takes precedence):
-## WASD/arrows move, Space dig, Q pan, E interact (shops), Space tilts the
-## pan in the minigame.
+## WASD/arrows move, Space dig, Q pan, R soil sample, E interact (shops),
+## Space tilts the pan in the minigame.
 func _ensure_input_actions() -> void:
 	var bindings: Dictionary = {
 		"move_left": [KEY_A, KEY_LEFT],
@@ -89,6 +91,7 @@ func _ensure_input_actions() -> void:
 		"pan": [KEY_Q],
 		"pan_tilt": [KEY_SPACE],
 		"interact": [KEY_E],
+		"sample": [KEY_R],
 	}
 	for action: String in bindings:
 		if InputMap.has_action(action):

@@ -1,0 +1,9 @@
+{
+	"black_sand_min_richness": 0.33,
+	"black_sand_chance": 0.7,
+	"black_sand_decoy_chance": 0.04,
+	"quartz_outcrop_chance": 0.45,
+	"tailings_count": 6,
+	"tailings_min_richness": 0.35,
+	"tailings_depletion": 0.8
+}

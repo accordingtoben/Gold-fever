@@ -1,0 +1,13 @@
+{
+	"required_tool_kind": "pan",
+	"stamina_cost": 3.0,
+	"noise": 0.08,
+	"cooldown_seconds": 0.4,
+	"bands": [
+		{ "name": "Barren", "max": 0.05, "color": "#8a8a8a" },
+		{ "name": "A trace of colour", "max": 0.15, "color": "#b59a6a" },
+		{ "name": "Fair colour", "max": 0.3, "color": "#e0c040" },
+		{ "name": "Good colour", "max": 0.5, "color": "#ff9a1f" },
+		{ "name": "Rich!", "max": 99.0, "color": "#ff3b1f" }
+	]
+}

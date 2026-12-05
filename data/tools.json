@@ -40,6 +40,13 @@
 		"description": "Bites deeper for less effort: digging costs 30% less stamina.",
 		"stats": { "stamina_cost_multiplier": 0.7 }
 	},
+	"hand_lens": {
+		"name": "Hand lens",
+		"kind": "lens",
+		"price": 50,
+		"description": "Spot fine colour in a soil sample: readings are much more accurate.",
+		"stats": { "sample_noise_multiplier": 0.4 }
+	},
 	"extra_buckets": {
 		"name": "Extra buckets",
 		"kind": "buckets",
