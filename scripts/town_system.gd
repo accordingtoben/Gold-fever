@@ -11,10 +11,16 @@ extends CanvasLayer
 ##   broke). Resting autosaves.
 ## Prices and fees live in res://data/economy.json and res://data/tools.json.
 
-const PANEL_WIDTH: float = 420.0
+const PANEL_WIDTH: float = 480.0
 ## The store shows this many goods at once and scrolls the rest.
 const STORE_ROWS_VISIBLE: int = 4
 const STORE_ROW_HEIGHT: float = 76.0
+## Store item pictures: the same 16x16 icons as the character screen
+## (assets/sprites/items/<tool id>.png) in a 20x20 frame, drawn at 2x.
+const ICON_DIR: String = "res://assets/sprites/items/"
+const ICON_SCALE: float = 2.0
+const ICON_FRAME_PX: float = 20.0
+const ICON_PX: float = 16.0
 
 var _map: WorldMap
 ## Which window is open ("assay", "store"), or "" if none.
@@ -204,7 +210,9 @@ func _build_store(box: VBoxContainer) -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
 		list.add_child(row)
-		var text: Label = _label(row, "%s  ($%d)\n%s" % [info["name"], price, info["description"]])
+		row.add_child(_item_picture(tool_id))
+		var text: Label = _label(row, "%s  (Tier %d)  $%d\n%s" % [info["name"], ToolCatalog.tier(tool_id), price, info["description"]])
+		text.custom_minimum_size.x -= ICON_FRAME_PX * ICON_SCALE + 10.0
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var buy: Button = _button(row, "Buy", _buy.bind(tool_id))
 		buy.disabled = GameState.money < price
@@ -216,6 +224,27 @@ func _build_store(box: VBoxContainer) -> void:
 		_button(box, "Rest at the boarding house until morning ($%d)" % cost, _rest.bind(cost))
 	else:
 		_button(box, "Sleep in the stable until morning (free)", _rest.bind(0))
+
+
+## The tool's icon in a frame, centred beside its row.
+func _item_picture(tool_id: String) -> Control:
+	var frame := TextureRect.new()
+	frame.texture = load(ICON_DIR + "slot.png")
+	frame.custom_minimum_size = Vector2(ICON_FRAME_PX, ICON_FRAME_PX) * ICON_SCALE
+	frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	frame.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var path: String = ICON_DIR + tool_id + ".png"
+	if ResourceLoader.exists(path):
+		var icon := TextureRect.new()
+		icon.texture = load(path)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		var inset: float = (ICON_FRAME_PX - ICON_PX) / 2.0 * ICON_SCALE
+		icon.position = Vector2(inset, inset)
+		icon.size = Vector2(ICON_PX, ICON_PX) * ICON_SCALE
+		frame.add_child(icon)
+	return frame
 
 
 func _buy(tool_id: String) -> void:
