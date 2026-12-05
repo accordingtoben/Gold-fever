@@ -10,11 +10,15 @@ enum Terrain { GRASS, BANK, WATER }
 
 const DATA_PATH: String = "res://data/map.json"
 const SOURCE_ID: int = 0
-const TERRAIN_COLORS: Array[Color] = [
+## Atlas column for each tile. The first three match Terrain; DUG_TILE is
+## visual only (a dug cell keeps its terrain type).
+const TILE_COLORS: Array[Color] = [
 	Color("#5b8c3a"), # GRASS
 	Color("#d8c48a"), # BANK
 	Color("#3a6ea5"), # WATER
+	Color("#6b4a2b"), # DUG hole
 ]
+const DUG_TILE: int = 3
 const WALL_THICKNESS: float = 64.0
 
 var width: int = 0
@@ -84,6 +88,12 @@ func get_world_rect() -> Rect2:
 	return Rect2(global_position, Vector2(width * tile_px, height * tile_px))
 
 
+## Shows a dug hole at `cell`. Terrain (and walkability) is unchanged.
+func mark_dug(cell: Vector2i) -> void:
+	if is_in_bounds(cell) and not is_water(cell):
+		set_cell(cell, SOURCE_ID, Vector2i(DUG_TILE, 0))
+
+
 # --- Generation ---
 
 func _generate_terrain(data: Dictionary, rng: RandomNumberGenerator) -> void:
@@ -127,10 +137,10 @@ func _paint() -> void:
 ## One row of tiles, one per Terrain value, with speckled placeholder art.
 ## Water tiles get a full-cell collision polygon.
 func _build_tileset(rng: RandomNumberGenerator) -> TileSet:
-	var count: int = TERRAIN_COLORS.size()
+	var count: int = TILE_COLORS.size()
 	var image := Image.create(tile_px * count, tile_px, false, Image.FORMAT_RGBA8)
 	for i: int in count:
-		var base: Color = TERRAIN_COLORS[i]
+		var base: Color = TILE_COLORS[i]
 		for py: int in tile_px:
 			for px: int in tile_px:
 				var v: float = rng.randf_range(-0.07, 0.07)

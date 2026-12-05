@@ -19,5 +19,17 @@ signal money_changed(new_amount: int)
 signal day_changed(new_day: int)
 signal gold_changed(new_grams: float)
 signal tools_changed(tools: Array[String])
+signal stamina_changed(current: float, maximum: float)
+signal paydirt_changed(buckets: int, capacity: int)
+
+## The deposit grid finished generating; listeners can query and deplete it.
+signal deposits_generated(grid: DepositGrid)
+
+## The player pressed dig while standing at `world_position`.
+signal dig_requested(world_position: Vector2)
+## A dig succeeded and filled one bucket of paydirt from `cell`.
+signal dug(cell: Vector2i)
+## A dig was refused; `reason` is player-facing text.
+signal dig_failed(reason: String)
 
 @warning_ignore_restore("unused_signal")

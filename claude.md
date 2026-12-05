@@ -54,7 +54,7 @@ Players start with minimal gear (tin pan, shovel) and upgrade over time.
 
 \- \[x] 4. Deposit grid and debug overlay
 
-\- \[ ] 5. Dig action with stamina
+\- \[x] 5. Dig action with stamina
 
 \- \[ ] 6. Panning minigame
 

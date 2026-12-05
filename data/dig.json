@@ -1,0 +1,8 @@
+{
+	"required_tool": "shovel",
+	"stamina_cost": 10.0,
+	"grams_per_bucket_at_full_richness": 2.0,
+	"yield_variance": 0.3,
+	"depletion_per_dig": 0.25,
+	"cooldown_seconds": 0.4
+}

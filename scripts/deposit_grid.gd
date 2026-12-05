@@ -47,6 +47,17 @@ func is_quartz(cell: Vector2i) -> bool:
 	return _quartz[cell.y * width + cell.x] == 1
 
 
+## Removes `fraction` (0-1) of the cell's remaining richness, so each dig in
+## the same spot yields less. Returns the richness *before* depleting.
+func deplete(cell: Vector2i, fraction: float) -> float:
+	if not _in_bounds(cell):
+		return 0.0
+	var i: int = cell.y * width + cell.x
+	var before: float = _richness[i]
+	_richness[i] = before * (1.0 - clampf(fraction, 0.0, 1.0))
+	return before
+
+
 # --- Generation ---
 
 func _on_map_generated(map: WorldMap) -> void:
@@ -56,6 +67,7 @@ func _on_map_generated(map: WorldMap) -> void:
 	tile_px = map.tile_px
 	_generate(DataLoader.load_json(DATA_PATH))
 	queue_redraw()
+	EventBus.deposits_generated.emit(self)
 
 
 func _generate(data: Dictionary) -> void:

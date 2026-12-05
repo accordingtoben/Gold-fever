@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://dle7f0gfslvto" path="res://scripts/deposit_grid.gd" id="2_jyhfs"]
 [ext_resource type="PackedScene" uid="uid://o3ctrj3utcsh" path="res://scenes/player.tscn" id="2_sugp2"]
 [ext_resource type="Script" uid="uid://cowqeumx74mxm" path="res://scripts/debug_hud.gd" id="3_sugp2"]
+[ext_resource type="Script" uid="uid://bh0n5aeqk6oqa" path="res://scripts/dig_system.gd" id="5_tbgi4"]
 
 [node name="Main" type="Node2D" unique_id=1732344502]
 
@@ -17,3 +18,6 @@ script = ExtResource("2_jyhfs")
 
 [node name="DebugHUD" type="CanvasLayer" parent="." unique_id=1312985501]
 script = ExtResource("3_sugp2")
+
+[node name="DigSystem" type="Node" parent="." unique_id=709229502]
+script = ExtResource("5_tbgi4")

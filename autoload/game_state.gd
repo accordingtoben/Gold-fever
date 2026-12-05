@@ -1,12 +1,14 @@
 extends Node
-## Run-wide state that isn't carried by the player: money and the day count.
-## Owns starting a new game, which also resets Inventory.
+## Run-wide state that isn't carried by the player: money, the day count,
+## and stamina. Owns starting a new game, which also resets Inventory.
 ## Must be listed AFTER Inventory in the Autoload list.
 
 const NEW_GAME_PATH: String = "res://data/new_game.json"
 
 var money: int = 0
 var day: int = 1
+var stamina: float = 0.0
+var stamina_max: float = 0.0
 
 
 func _ready() -> void:
@@ -18,9 +20,12 @@ func new_game() -> void:
 	var data: Dictionary = DataLoader.load_json(NEW_GAME_PATH)
 	money = int(data["starting_money"])
 	day = int(data["starting_day"])
+	stamina_max = float(data["stamina_max"])
+	stamina = stamina_max
 	Inventory.new_game(data)
 	EventBus.money_changed.emit(money)
 	EventBus.day_changed.emit(day)
+	EventBus.stamina_changed.emit(stamina, stamina_max)
 	EventBus.new_game_started.emit()
 
 
@@ -42,8 +47,26 @@ func spend_money(amount: int) -> bool:
 	return true
 
 
+# --- Stamina ---
+
+## Returns false (and changes nothing) if there isn't enough stamina.
+func use_stamina(amount: float) -> bool:
+	if amount > stamina:
+		return false
+	stamina -= amount
+	EventBus.stamina_changed.emit(stamina, stamina_max)
+	return true
+
+
+func restore_stamina() -> void:
+	stamina = stamina_max
+	EventBus.stamina_changed.emit(stamina, stamina_max)
+
+
 # --- Time ---
 
+## A new day: stamina is fully restored (a night's sleep).
 func advance_day() -> void:
 	day += 1
 	EventBus.day_changed.emit(day)
+	restore_stamina()

@@ -43,6 +43,11 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("dig"):
+		EventBus.dig_requested.emit(global_position)
+
+
 ## Moves to the spawn point, keeps the camera inside the map, and snaps the
 ## camera there (so it doesn't glide in from the origin).
 func _on_spawn_requested(world_position: Vector2, world_bounds: Rect2) -> void:
@@ -55,7 +60,7 @@ func _on_spawn_requested(world_position: Vector2, world_bounds: Rect2) -> void:
 	camera.reset_smoothing()
 
 
-## Registers WASD + arrow keys if the actions aren't already defined in
+## Registers WASD/arrows (move) and Space/E (dig) if the actions aren't already defined in
 ## Project Settings > Input Map. Rebinding there takes precedence.
 func _ensure_input_actions() -> void:
 	var bindings: Dictionary = {
@@ -63,6 +68,7 @@ func _ensure_input_actions() -> void:
 		"move_right": [KEY_D, KEY_RIGHT],
 		"move_up": [KEY_W, KEY_UP],
 		"move_down": [KEY_S, KEY_DOWN],
+		"dig": [KEY_SPACE, KEY_E],
 	}
 	for action: String in bindings:
 		if InputMap.has_action(action):

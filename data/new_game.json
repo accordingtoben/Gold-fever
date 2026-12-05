@@ -2,5 +2,7 @@
 	"starting_money": 20,
 	"starting_day": 1,
 	"starting_gold_grams": 0.0,
-	"starting_tools": ["tin_pan", "shovel"]
+	"starting_tools": ["tin_pan", "shovel"],
+	"stamina_max": 100.0,
+	"paydirt_capacity": 5
 }
