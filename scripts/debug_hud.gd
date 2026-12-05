@@ -3,7 +3,6 @@ extends CanvasLayer
 ## EventBus signals, plus debug keys to poke the autoloads:
 ##   F1 = +1 g gold   F2 = sell 1 g for $10   F3 = next day (restores stamina)
 ##   F4 = new game    F6 = deposit overlay (DepositGrid)
-##   F7 = "pan" all paydirt at 100% recovery (stand-in until step 6)
 ## Replace with the real HUD later.
 
 const MESSAGE_SECONDS: float = 2.5
@@ -53,6 +52,8 @@ func _ready() -> void:
 	EventBus.paydirt_changed.connect(_on_paydirt_changed)
 	EventBus.dug.connect(_on_dug)
 	EventBus.dig_failed.connect(_show_message)
+	EventBus.pan_failed.connect(_show_message)
+	EventBus.panned.connect(_on_panned)
 	_refresh()
 
 
@@ -92,6 +93,10 @@ func _on_dug(_cell: Vector2i) -> void:
 	_show_message("You fill a bucket with paydirt.")
 
 
+func _on_panned(grams: float, fraction: float) -> void:
+	_show_message("Panned %.2f g of gold (kept %d%%)." % [grams, roundi(fraction * 100.0)])
+
+
 func _show_message(text: String) -> void:
 	_message = text
 	_message_timer.start(MESSAGE_SECONDS)
@@ -118,20 +123,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			GameState.advance_day()
 		KEY_F4:
 			GameState.new_game()
-		KEY_F7:
-			_debug_pan_all()
-
-
-## Stand-in for the panning minigame: recovers all hidden gold from every
-## bucket, and reports the total.
-func _debug_pan_all() -> void:
-	var total: float = 0.0
-	var grams: float = Inventory.take_paydirt()
-	while grams >= 0.0:
-		total += grams
-		grams = Inventory.take_paydirt()
-	Inventory.add_gold(total)
-	_show_message("Debug pan: recovered %.2f g" % total)
 
 
 func _refresh() -> void:
@@ -141,7 +132,7 @@ func _refresh() -> void:
 			roundi(_stamina), roundi(_stamina_max), _buckets, _bucket_capacity
 		],
 		"Tools: %s" % ", ".join(PackedStringArray(_tools)),
-		"[Space/E dig  F1 +gold  F2 sell  F3 next day  F4 new game  F6 deposits  F7 pan all]",
+		"[Space/E dig  Q pan (at water)  F1 +gold  F2 sell  F3 next day  F4 new game  F6 deposits]",
 	]
 	if _message != "":
 		lines.append(_message)

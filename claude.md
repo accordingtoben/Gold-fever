@@ -56,7 +56,7 @@ Players start with minimal gear (tin pan, shovel) and upgrade over time.
 
 \- \[x] 5. Dig action with stamina
 
-\- \[ ] 6. Panning minigame
+\- \[x] 6. Panning minigame
 
 \- \[ ] 7. Town: sell gold, buy upgrades
 

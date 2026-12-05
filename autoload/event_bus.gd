@@ -32,4 +32,15 @@ signal dug(cell: Vector2i)
 ## A dig was refused; `reason` is player-facing text.
 signal dig_failed(reason: String)
 
+## The player pressed pan while standing at `world_position`.
+signal pan_requested(world_position: Vector2)
+## A pan finished: `grams` recovered, `fraction` of the bucket's gold kept.
+signal panned(grams: float, fraction: float)
+## A pan was refused; `reason` is player-facing text.
+signal pan_failed(reason: String)
+
+## A minigame took over input (player should stop moving), and gave it back.
+signal minigame_started
+signal minigame_ended
+
 @warning_ignore_restore("unused_signal")

@@ -1,6 +1,7 @@
 extends CharacterBody2D
 ## Top-down player: 8-direction movement with acceleration/friction,
 ## and a smoothed follow camera (child node "Camera2D").
+## Sends dig/pan requests on EventBus; stands still while a minigame runs.
 ## Tuning values are loaded from res://data/player.json.
 
 const DATA_PATH: String = "res://data/player.json"
@@ -12,12 +13,17 @@ var friction: float = 0.0
 ## Last non-zero direction moved; later steps use this for dig/pan targeting.
 var facing: Vector2 = Vector2.DOWN
 
+## True while a minigame has taken over input.
+var _busy: bool = false
+
 @onready var camera: Camera2D = $Camera2D
 
 
 func _ready() -> void:
 	_ensure_input_actions()
 	EventBus.player_spawn_requested.connect(_on_spawn_requested)
+	EventBus.minigame_started.connect(func() -> void: _busy = true)
+	EventBus.minigame_ended.connect(func() -> void: _busy = false)
 	var data: Dictionary = DataLoader.load_json(DATA_PATH)
 	move_speed = float(data["move_speed"])
 	acceleration = float(data["acceleration"])
@@ -32,7 +38,9 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	# get_vector already normalizes, so diagonals aren't faster.
-	var input_dir: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var input_dir: Vector2 = Vector2.ZERO
+	if not _busy:
+		input_dir = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 
 	if input_dir != Vector2.ZERO:
 		facing = input_dir
@@ -44,8 +52,12 @@ func _physics_process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _busy:
+		return
 	if event.is_action_pressed("dig"):
 		EventBus.dig_requested.emit(global_position)
+	elif event.is_action_pressed("pan"):
+		EventBus.pan_requested.emit(global_position)
 
 
 ## Moves to the spawn point, keeps the camera inside the map, and snaps the
@@ -60,8 +72,9 @@ func _on_spawn_requested(world_position: Vector2, world_bounds: Rect2) -> void:
 	camera.reset_smoothing()
 
 
-## Registers WASD/arrows (move) and Space/E (dig) if the actions aren't already defined in
-## Project Settings > Input Map. Rebinding there takes precedence.
+## Registers default keys for any action not already defined in
+## Project Settings > Input Map (rebinding there takes precedence):
+## WASD/arrows move, Space/E dig, Q pan, Space tilts the pan in the minigame.
 func _ensure_input_actions() -> void:
 	var bindings: Dictionary = {
 		"move_left": [KEY_A, KEY_LEFT],
@@ -69,6 +82,8 @@ func _ensure_input_actions() -> void:
 		"move_up": [KEY_W, KEY_UP],
 		"move_down": [KEY_S, KEY_DOWN],
 		"dig": [KEY_SPACE, KEY_E],
+		"pan": [KEY_Q],
+		"pan_tilt": [KEY_SPACE],
 	}
 	for action: String in bindings:
 		if InputMap.has_action(action):

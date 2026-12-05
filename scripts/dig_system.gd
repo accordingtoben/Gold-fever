@@ -11,6 +11,7 @@ var _map: WorldMap
 var _deposits: DepositGrid
 var _rng := RandomNumberGenerator.new()
 var _next_dig_msec: int = 0
+var _in_minigame: bool = false
 
 var _required_tool: String = ""
 var _stamina_cost: float = 0.0
@@ -33,10 +34,12 @@ func _ready() -> void:
 	EventBus.map_generated.connect(func(map: WorldMap) -> void: _map = map)
 	EventBus.deposits_generated.connect(func(grid: DepositGrid) -> void: _deposits = grid)
 	EventBus.dig_requested.connect(_on_dig_requested)
+	EventBus.minigame_started.connect(func() -> void: _in_minigame = true)
+	EventBus.minigame_ended.connect(func() -> void: _in_minigame = false)
 
 
 func _on_dig_requested(world_position: Vector2) -> void:
-	if _map == null or _deposits == null:
+	if _map == null or _deposits == null or _in_minigame:
 		return
 	var now: int = Time.get_ticks_msec()
 	if now < _next_dig_msec:
@@ -50,7 +53,7 @@ func _on_dig_requested(world_position: Vector2) -> void:
 		EventBus.dig_failed.emit("You can't dig here.")
 		return
 	if Inventory.is_paydirt_full():
-		EventBus.dig_failed.emit("Your buckets are full. Pan them at the river.")
+		EventBus.dig_failed.emit("Your buckets are full. Pan them at the river (Q).")
 		return
 	if not GameState.use_stamina(_stamina_cost):
 		EventBus.dig_failed.emit("Too tired to dig. Rest until tomorrow.")

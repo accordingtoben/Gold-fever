@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://o3ctrj3utcsh" path="res://scenes/player.tscn" id="2_sugp2"]
 [ext_resource type="Script" uid="uid://cowqeumx74mxm" path="res://scripts/debug_hud.gd" id="3_sugp2"]
 [ext_resource type="Script" uid="uid://bh0n5aeqk6oqa" path="res://scripts/dig_system.gd" id="5_tbgi4"]
+[ext_resource type="Script" uid="uid://ctnhb6u2jy25k" path="res://scripts/panning_system.gd" id="6_tefeu"]
 
 [node name="Main" type="Node2D" unique_id=1732344502]
 
@@ -21,3 +22,6 @@ script = ExtResource("3_sugp2")
 
 [node name="DigSystem" type="Node" parent="." unique_id=709229502]
 script = ExtResource("5_tbgi4")
+
+[node name="PanningSystem" type="CanvasLayer" parent="." unique_id=117233412]
+script = ExtResource("6_tefeu")

@@ -1,0 +1,11 @@
+{
+	"required_tool": "tin_pan",
+	"tilt_speed": 1.2,
+	"level_speed": 1.6,
+	"wash_rate": 0.35,
+	"safe_line_base": 0.6,
+	"safe_line_wobble": 0.12,
+	"ambient_loss_per_second": 0.01,
+	"spill_loss_per_second": 1.5,
+	"result_seconds": 2.0
+}
