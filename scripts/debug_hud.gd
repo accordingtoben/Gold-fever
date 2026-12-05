@@ -3,7 +3,7 @@ extends CanvasLayer
 ## EventBus signals, plus debug keys to poke the autoloads:
 ##   F1 = +1 g gold   F2 = +$50   F3 = next day (restores stamina, moves price)
 ##   F4 = new game (fresh world)   F6 = deposit overlay (DepositGrid)
-##   F9 = save   F10 = load
+##   F7 = skip 2 hours   F9 = save   F10 = load
 ## Replace with the real HUD later.
 
 const MESSAGE_SECONDS: float = 2.5
@@ -17,6 +17,7 @@ var _stamina_max: float = 0.0
 var _buckets: int = 0
 var _bucket_capacity: int = 0
 var _gold_price: float = 0.0
+var _hour: float = 0.0
 var _message: String = ""
 
 var _label: Label
@@ -46,6 +47,7 @@ func _ready() -> void:
 	_buckets = Inventory.get_paydirt_count()
 	_bucket_capacity = Inventory.paydirt_capacity
 	_gold_price = GameState.gold_price
+	_hour = GameState.time_of_day
 
 	EventBus.money_changed.connect(_on_money_changed)
 	EventBus.day_changed.connect(_on_day_changed)
@@ -61,6 +63,8 @@ func _ready() -> void:
 	EventBus.sample_failed.connect(_show_message)
 	EventBus.sampled.connect(_on_sampled)
 	EventBus.gold_price_changed.connect(_on_gold_price_changed)
+	EventBus.time_changed.connect(_on_time_changed)
+	EventBus.passed_out.connect(_on_passed_out)
 	_refresh()
 
 
@@ -94,6 +98,15 @@ func _on_paydirt_changed(buckets: int, capacity: int) -> void:
 	_buckets = buckets
 	_bucket_capacity = capacity
 	_refresh()
+
+
+func _on_time_changed(hour: float) -> void:
+	_hour = hour
+	_refresh()
+
+
+func _on_passed_out() -> void:
+	_show_message("You collapsed from exhaustion and were carried back to town. (Saved.)")
 
 
 func _on_gold_price_changed(price: float) -> void:
@@ -140,6 +153,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			GameState.advance_day()
 		KEY_F4:
 			SaveGame.new_game()
+		KEY_F7:
+			GameState.pass_time(2.0)
 		KEY_F9:
 			SaveGame.save_game()
 		KEY_F10:
@@ -148,12 +163,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _refresh() -> void:
 	var lines: PackedStringArray = [
-		"Day %d   $%d   Gold %.2f g   Gold price $%.2f/g" % [_day, _money, _gold, _gold_price],
+		"Day %d  %s   $%d   Gold %.2f g   Gold price $%.2f/g" % [_day, _clock(), _money, _gold, _gold_price],
 		"Stamina %d/%d   Paydirt %d/%d buckets" % [
 			roundi(_stamina), roundi(_stamina_max), _buckets, _bucket_capacity
 		],
 		"Tools: %s" % ", ".join(_tool_names()),
-		"[Space dig  R sample  Q pan (at water)  E use building  |  debug: F1 +1g  F2 +$50  F3 next day  F4 new game  F6 deposits  F9 save  F10 load]",
+		"[Space dig  R sample  Q pan (at water)  E use building  |  debug: F1 +1g  F2 +$50  F3 next day  F4 new game  F6 deposits  F7 +2h  F9 save  F10 load]",
 	]
 	if _message != "":
 		lines.append(_message)
@@ -165,3 +180,12 @@ func _tool_names() -> PackedStringArray:
 	for tool_id: String in _tools:
 		names.append(ToolCatalog.display_name(tool_id))
 	return names
+
+
+## "14:05"-style clock, plus a warning once it's getting late.
+func _clock() -> String:
+	var minutes: int = floori(_hour * 60.0)
+	var text: String = "%02d:%02d" % [floori(minutes / 60.0), minutes % 60]
+	if _hour >= 21.0:
+		text += " (late: rest in town before midnight!)"
+	return text

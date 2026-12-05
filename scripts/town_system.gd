@@ -36,6 +36,7 @@ func _on_interact_requested(world_position: Vector2) -> void:
 		return
 	_open_id = building
 	EventBus.modal_opened.emit()
+	EventBus.clock_paused.emit(true)
 	_rebuild()
 
 
@@ -44,6 +45,7 @@ func _close() -> void:
 		_root.queue_free()
 		_root = null
 	_open_id = ""
+	EventBus.clock_paused.emit(false)
 	EventBus.modal_closed.emit()
 
 

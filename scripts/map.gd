@@ -86,6 +86,8 @@ func _announce_ready() -> void:
 	EventBus.map_generated.emit(self)
 	_request_player_spawn()
 	EventBus.world_ready.emit()
+	# Passing out at night: carried back to the middle of town.
+	EventBus.passed_out.connect(_request_player_spawn)
 
 
 # --- Public queries (used by later systems: deposits, digging, panning) ---

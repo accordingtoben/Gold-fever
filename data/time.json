@@ -1,0 +1,16 @@
+{
+	"day_start_hour": 6.0,
+	"collapse_hour": 24.0,
+	"real_seconds_per_game_hour": 20.0,
+	"collapse_stamina_fraction": 0.5,
+	"light_keys": [
+		{ "hour": 0.0, "color": "#262c4a" },
+		{ "hour": 5.0, "color": "#2e3563" },
+		{ "hour": 6.5, "color": "#e8b48c" },
+		{ "hour": 8.0, "color": "#ffffff" },
+		{ "hour": 17.0, "color": "#ffffff" },
+		{ "hour": 19.0, "color": "#e89a6c" },
+		{ "hour": 20.5, "color": "#454a80" },
+		{ "hour": 24.0, "color": "#262c4a" }
+	]
+}

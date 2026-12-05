@@ -27,6 +27,11 @@ signal day_changed(new_day: int)
 signal gold_changed(new_grams: float)
 signal tools_changed(tools: Array[String])
 signal stamina_changed(current: float, maximum: float)
+## In-game clock moved (hours since midnight). Emitted once per game minute.
+signal time_changed(hour: float)
+## The player stayed out past collapse_hour and passed out; it's now the
+## next morning and they should be back in town.
+signal passed_out
 signal paydirt_changed(buckets: int, capacity: int)
 
 ## The deposit grid finished generating; listeners can query and deplete it.
@@ -61,6 +66,9 @@ signal sample_failed(reason: String)
 ## no digging), and gave it back.
 signal modal_opened
 signal modal_closed
+
+## Stop / restart the in-game clock (shop windows). Panning doesn't pause it.
+signal clock_paused(paused: bool)
 
 ## Dollars per gram at the assay office changed (new day / new game).
 signal gold_price_changed(price: float)
