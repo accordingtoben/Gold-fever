@@ -74,6 +74,6 @@ Stretch goal (disabled by default): hydraulic monitor (1850s, but fits "one pers
 - [x] 18. Tier 3: coyote hole, a small solo tunnel dig for richer buried gravel
 - [x] 19. Tier 4: water wheel powering a rocking or sluice rig (load it and walk away); linked sluice boxes
 - [x] 20. Tier 4: quicksilver (extra fine-gold yield, poisoning risk) and the small mule-driven arrastra that grinds quartz while you dig
-- [ ] 21. Survival and health: food, scurvy, rest
+- [x] 21. Survival and health: food, scurvy, rest
 - [ ] 22. Claim staking and claim jumpers
 - [ ] 23. Stretch: hydraulic monitor

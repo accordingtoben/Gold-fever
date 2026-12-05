@@ -220,6 +220,42 @@ def arrastra_icon():
     return c.outline()
 
 
+def rations():
+    """A tied flour sack with a slab of salt pork and a tin of beans."""
+    c = Canvas()
+    sack, sack_dark, tie = rgb(230, 222, 200), rgb(196, 186, 160), rgb(150, 112, 64)
+    c.poly([(2, 4), (9, 4), (10, 14), (1, 14)], sack)
+    c.poly([(7, 5), (9, 5), (10, 14), (7, 14)], sack_dark)
+    c.poly([(4, 1), (7, 1), (8, 4), (3, 4)], sack_dark)
+    c.line(3, 4, 8, 4, tie)
+    c.set(4, 8, rgb(150, 140, 120))
+    c.set(5, 9, rgb(150, 140, 120))              # FLOUR stencil, a smudge of it
+    # salt pork: a pink slab with a fat stripe
+    c.poly([(9, 9), (15, 9), (15, 12), (9, 12)], rgb(206, 120, 112))
+    c.line(9, 10, 15, 10, rgb(240, 222, 210))
+    # tin of beans
+    c.poly([(11, 12), (15, 12), (15, 15), (11, 15)], rgb(156, 158, 166))
+    c.line(11, 13, 15, 13, rgb(168, 56, 42))
+    return c.outline()
+
+
+def fresh_food():
+    """Potatoes and an onion with its green top."""
+    c = Canvas()
+    potato, potato_dark, eye = rgb(184, 140, 88), rgb(150, 108, 62), rgb(110, 76, 42)
+    c.ellipse(5, 11, 4.5, 3.2, potato)
+    c.ellipse(11.5, 12.5, 3.8, 2.8, potato_dark)
+    c.ellipse(11, 12, 3.2, 2.2, potato)
+    for x, y in ((3, 10), (6, 12), (11, 12)):
+        c.set(x, y, eye)
+    # the onion behind, with its green shoots
+    c.ellipse(9, 6, 3.4, 3.4, rgb(214, 150, 96))
+    c.ellipse(8.5, 5.5, 2.2, 2.4, rgb(236, 180, 120))
+    c.line(9, 3, 8, 0, rgb(90, 150, 70))
+    c.line(10, 3, 12, 0, rgb(110, 170, 80))
+    return c.outline()
+
+
 def ditch_and_flume():
     """A short wooden flume on a trestle, water running along it."""
     c = Canvas()
@@ -432,6 +468,8 @@ ICONS = {
     "sluice_line": sluice_line,
     "quicksilver_kit": quicksilver_kit,
     "arrastra": arrastra_icon,
+    "rations": rations,
+    "fresh_food": fresh_food,
     "concentrate": concentrate,
     "gold": gold,
     "paydirt": paydirt,

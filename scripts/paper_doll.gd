@@ -259,6 +259,9 @@ func _pack_value(id: String) -> Array:
 			return [str(Inventory.get_pan_load_count()), "Pan loads: %d\nPan them at the river (Q)." % Inventory.get_pan_load_count()]
 		"concentrate":
 			return [str(Inventory.get_concentrate_count()), "Concentrate: %d\nFrom the sluice box. Quick to pan out (Q)." % Inventory.get_concentrate_count()]
+		"food":
+			return ["%d+%d" % [Health.rations, Health.fresh],
+				"Food: %d days of rations, %d of fresh food\nYou eat one meal every morning. Buy more at the general store." % [Health.rations, Health.fresh]]
 		"cash":
 			return ["$%d" % GameState.money, "Cash: $%d" % GameState.money]
 	return ["", id]

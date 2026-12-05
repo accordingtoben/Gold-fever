@@ -21,6 +21,7 @@ EventBus="*uid://cwnyxm2ykihbf"
 Inventory="*uid://dp3ybxd81810e"
 GameState="*uid://4bbsgox844qr"
 TownTier="*res://autoload/town_tier.gd"
+Health="*uid://bkyoly6s8ua3b"
 SaveGame="*uid://cmqweg3ett1g3"
 
 [display]

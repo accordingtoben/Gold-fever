@@ -21,8 +21,6 @@ var _pan_loads: int = 0
 var _concentrates: int = 0
 ## Sacks of quartz ore carried (shown once you have any).
 var _ore: int = 0
-## Quicksilver poisoning symptom ("" if none).
-var _symptom: String = ""
 var _gold_price: float = 0.0
 var _hour: float = 0.0
 var _message: String = ""
@@ -91,10 +89,7 @@ func _ready() -> void:
 	EventBus.ore_changed.connect(func(count: int) -> void:
 		_ore = count
 		_refresh())
-	_symptom = GameState.quicksilver_symptom()
-	EventBus.quicksilver_exposure_changed.connect(func(_e: float, symptom: String) -> void:
-		_symptom = symptom
-		_refresh())
+	EventBus.health_changed.connect(_refresh)
 	EventBus.dry_wash_started.connect(func(_s: float, _p: Vector2) -> void: _show_message("Winnowing the dirt in your blanket..."))
 	EventBus.panned.connect(_on_panned)
 	EventBus.message.connect(_show_message)
@@ -203,12 +198,20 @@ func _unhandled_input(event: InputEvent) -> void:
 			TownTier.debug_set_tier(TownTier.current_tier + 1)
 
 
+## Food carried and any symptoms (Health).
+func _health_line() -> String:
+	var symptoms: PackedStringArray = Health.get_symptoms()
+	return "Food %d days + %d fresh   %s" % [Health.rations, Health.fresh,
+		"Healthy" if symptoms.is_empty() else "Feeling: " + ", ".join(symptoms)]
+
+
 func _refresh() -> void:
 	var lines: PackedStringArray = [
 		"Day %d  %s   $%d   Gold %.2f g   Gold price $%.2f/g" % [_day, _clock(), _money, _gold, _gold_price],
 		"Stamina %d/%d   Paydirt %d/%d buckets   Pan loads %d   Concentrate %d" % [
 			roundi(_stamina), roundi(_stamina_max), _buckets, _bucket_capacity, _pan_loads, _concentrates
-		] + ("" if _ore == 0 else "   Ore %d" % _ore) + ("" if _symptom == "" else "   Quicksilver: %s" % _symptom),
+		] + ("" if _ore == 0 else "   Ore %d" % _ore),
+		_health_line(),
 		"Tools: %s" % ", ".join(_tool_names()),
 		"[Space dig  R sample  F classify  Q pan  E use  C character  Tab map  M mute  Esc menu]",
 		"[Set up: T tent  B sluice  G rocker  V ditch  L long tom  K coyote hole  N water wheel  X arrastra]",

@@ -4,6 +4,8 @@
 	"exposure_per_gram_retorted": 0.03,
 	"exposure_max": 1.5,
 	"exposure_recovery_per_day": 0.04,
+	"recovered": "The quicksilver has worn off: your hands are steady again.",
+	"easing": "The quicksilver sickness is easing.",
 	"symptoms": [
 		{ "at": 0.3, "name": "shaky hands", "stamina_penalty": 0.15, "warning": "Your gums ache and your hands shake. That's the quicksilver: go easy on it for a while." },
 		{ "at": 0.6, "name": "quicksilver sick", "stamina_penalty": 0.35, "warning": "You're weak and trembling: quicksilver poisoning. Stop retorting until it passes." },

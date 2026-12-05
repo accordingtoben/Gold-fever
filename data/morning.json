@@ -4,6 +4,8 @@
 	"fade_out_seconds": 1.6,
 	"day_font_size": 64,
 	"line_font_size": 28,
+	"report_font_size": 18,
+	"report_width": 720,
 	"title_color": "#f0c850",
 	"text_color": "#f2e6c8",
 	"up_color": "#7fd17f",

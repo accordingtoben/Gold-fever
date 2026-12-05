@@ -13,7 +13,6 @@ extends Node
 const NEW_GAME_PATH: String = "res://data/new_game.json"
 const ECONOMY_PATH: String = "res://data/economy.json"
 const TIME_PATH: String = "res://data/time.json"
-const QUICKSILVER_PATH: String = "res://data/quicksilver.json"
 
 var money: int = 0
 var day: int = 1
@@ -25,14 +24,9 @@ var gold_price: float = 0.0
 var economy: Dictionary = {}
 ## Hours since midnight, e.g. 13.5 = 1:30 pm.
 var time_of_day: float = 0.0
-## Quicksilver poisoning built up by retorting amalgam (0 = none). It wears
-## off a little every day; past each symptom level in
-## data/quicksilver.json you can't get all your stamina back.
-var quicksilver_exposure: float = 0.0
 
 var _rng := RandomNumberGenerator.new()
 var _time: Dictionary = {}
-var _quicksilver: Dictionary = {}
 var _clock_paused: bool = false
 var _modal_open: bool = false
 var _last_minute: int = -1
@@ -42,7 +36,6 @@ func _ready() -> void:
 	_rng.randomize()
 	add_to_group("saveable")
 	_time = DataLoader.load_json(TIME_PATH)
-	_quicksilver = DataLoader.load_json(QUICKSILVER_PATH)
 	EventBus.clock_paused.connect(func(paused: bool) -> void: _clock_paused = paused)
 	EventBus.modal_opened.connect(func() -> void: _modal_open = true)
 	EventBus.modal_closed.connect(func() -> void: _modal_open = false)
@@ -63,9 +56,9 @@ func new_game() -> void:
 	stamina = stamina_max
 	gold_price = float(economy["gold_price_start"])
 	time_of_day = float(_time["day_start_hour"])
-	quicksilver_exposure = 0.0
 	Inventory.new_game(data)
 	TownTier.new_game()
+	Health.new_game()
 	_announce_all()
 	EventBus.new_game_started.emit()
 
@@ -75,7 +68,6 @@ func _announce_all() -> void:
 	EventBus.day_changed.emit(day)
 	EventBus.stamina_changed.emit(stamina, stamina_max)
 	EventBus.gold_price_changed.emit(gold_price)
-	EventBus.quicksilver_exposure_changed.emit(quicksilver_exposure, quicksilver_symptom())
 	_announce_time()
 
 
@@ -93,7 +85,6 @@ func save_state() -> Dictionary:
 		"stamina_max": stamina_max,
 		"gold_price": gold_price,
 		"time_of_day": time_of_day,
-		"quicksilver_exposure": quicksilver_exposure,
 	}
 
 
@@ -104,7 +95,6 @@ func load_state(data: Dictionary) -> void:
 	stamina_max = float(data["stamina_max"])
 	gold_price = float(data["gold_price"])
 	time_of_day = float(data.get("time_of_day", _time["day_start_hour"]))
-	quicksilver_exposure = float(data.get("quicksilver_exposure", 0.0))
 	_announce_all()
 
 
@@ -142,51 +132,10 @@ func restore_stamina() -> void:
 	EventBus.stamina_changed.emit(stamina, stamina_max)
 
 
-## The most stamina rest can give back: less while quicksilver-poisoned.
+## The most stamina rest can give back: less while hungry, sick or worn
+## out (see Health).
 func stamina_limit() -> float:
-	return stamina_max * (1.0 - float(_symptom().get("stamina_penalty", 0.0)))
-
-
-# --- Quicksilver exposure ---
-
-## Cooking quicksilver off `grams` of amalgamated gold: the fumes poison you
-## a little. Warns when you reach a new symptom level.
-func add_quicksilver_exposure(grams: float) -> void:
-	var before: Dictionary = _symptom()
-	quicksilver_exposure = minf(quicksilver_exposure + grams * float(_quicksilver["exposure_per_gram_retorted"]),
-		float(_quicksilver["exposure_max"]))
-	var after: Dictionary = _symptom()
-	if not after.is_empty() and str(after.get("name", "")) != str(before.get("name", "")):
-		EventBus.message.emit(str(after["warning"]))
-		EventBus.quicksilver_poisoned.emit(str(after["name"]))
-	EventBus.quicksilver_exposure_changed.emit(quicksilver_exposure, quicksilver_symptom())
-
-
-## The symptom you have now ("shaky hands"...), or "" if none.
-func quicksilver_symptom() -> String:
-	return str(_symptom().get("name", ""))
-
-
-## The worst symptom level reached (a dictionary from quicksilver.json), or {}.
-func _symptom() -> Dictionary:
-	var worst: Dictionary = {}
-	for level: Dictionary in _quicksilver.get("symptoms", []):
-		if quicksilver_exposure >= float(level["at"]):
-			worst = level
-	return worst
-
-
-func _recover_from_quicksilver() -> void:
-	if quicksilver_exposure <= 0.0:
-		return
-	var before: String = quicksilver_symptom()
-	quicksilver_exposure = maxf(quicksilver_exposure - float(_quicksilver["exposure_recovery_per_day"]), 0.0)
-	if before != "" and quicksilver_symptom() != before:
-		var text: String = "The quicksilver sickness is easing."
-		if quicksilver_symptom() == "":
-			text = "The quicksilver has worn off: your hands are steady again."
-		EventBus.message.emit(text)
-	EventBus.quicksilver_exposure_changed.emit(quicksilver_exposure, quicksilver_symptom())
+	return stamina_max * (1.0 - Health.stamina_penalty())
 
 
 # --- Time ---
@@ -221,12 +170,13 @@ func pass_time(hours: float) -> void:
 	_announce_time()
 
 
-## A new day: morning, stamina fully restored (a night's sleep), and the
-## gold price moves.
-func advance_day() -> void:
+## A new day: morning, breakfast and how you slept (Health: "bed",
+## "tent", "stable", "rough", or "" for the debug key), stamina restored
+## as far as your health allows, and the gold price moves.
+func advance_day(slept_in: String = "") -> void:
 	day += 1
 	time_of_day = float(_time["day_start_hour"])
-	_recover_from_quicksilver()
+	Health.new_day(slept_in)
 	EventBus.day_changed.emit(day)
 	_announce_time()
 	restore_stamina()
@@ -235,15 +185,15 @@ func advance_day() -> void:
 
 ## Slept until morning somewhere rougher than a bed: a new day, with
 ## `stamina_fraction` of full stamina.
-func rest_until_morning(stamina_fraction: float) -> void:
-	advance_day()
+func rest_until_morning(stamina_fraction: float, slept_in: String = "tent") -> void:
+	advance_day(slept_in)
 	stamina = stamina_limit() * clampf(stamina_fraction, 0.0, 1.0)
 	EventBus.stamina_changed.emit(stamina, stamina_max)
 
 
 ## Stayed out past collapse_hour: next morning in town, short on stamina.
 func _collapse() -> void:
-	advance_day()
+	advance_day("rough")
 	stamina = stamina_limit() * float(_time["collapse_stamina_fraction"])
 	EventBus.stamina_changed.emit(stamina, stamina_max)
 	EventBus.passed_out.emit()

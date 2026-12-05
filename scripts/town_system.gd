@@ -193,17 +193,19 @@ func _build_store(box: VBoxContainer) -> void:
 	_label(box, "%s prices (x%.2f). You have $%d." % [TownTier.get_tier_name(), TownTier.get_price_multiplier(), GameState.money])
 
 	var items: Array[String] = ToolCatalog.shop_items(Inventory.get_tools())
-	if items.is_empty():
-		_label(box, "Nothing left to buy for now. The town will stock more as it grows.")
+	var provisions: Array = Health.get_provisions()
 	# The goods scroll, so a big store still fits on screen.
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.custom_minimum_size = Vector2(0, mini(items.size(), STORE_ROWS_VISIBLE) * STORE_ROW_HEIGHT)
+	scroll.custom_minimum_size = Vector2(0, mini(items.size() + provisions.size(), STORE_ROWS_VISIBLE) * STORE_ROW_HEIGHT)
 	box.add_child(scroll)
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 8)
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(list)
+	# Food first: you need it every day (see Health).
+	for food: Dictionary in provisions:
+		_provision_row(list, food)
 	for tool_id: String in items:
 		var price: int = ToolCatalog.store_price(tool_id)
 		var info: Dictionary = ToolCatalog.get_info(tool_id)
@@ -218,6 +220,8 @@ func _build_store(box: VBoxContainer) -> void:
 		buy.disabled = GameState.money < price
 		buy.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
+	if items.is_empty():
+		_label(box, "No new tools for now. The town will stock more as it grows.")
 	box.add_child(HSeparator.new())
 	var cost: int = int(GameState.economy["lodging_cost"])
 	if GameState.money >= cost:
@@ -226,15 +230,47 @@ func _build_store(box: VBoxContainer) -> void:
 		_button(box, "Sleep in the stable until morning (free)", _rest.bind(0))
 
 
-## The tool's icon in a frame, centred beside its row.
-func _item_picture(tool_id: String) -> Control:
+## A row for a kind of food (data/health.json "provisions").
+func _provision_row(list: VBoxContainer, food: Dictionary) -> void:
+	var price: int = TownTier.get_price(int(food["price"]))
+	var ration_days: int = int(food["rations"])
+	var fresh_days: int = int(food["fresh"])
+	var have: String = "You have %d day%s of rations." % [Health.rations, "" if Health.rations == 1 else "s"]
+	if fresh_days > 0:
+		have = "You have %d day%s of fresh food." % [Health.fresh, "" if Health.fresh == 1 else "s"]
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	list.add_child(row)
+	row.add_child(_item_picture(str(food["icon"])))
+	var text: Label = _label(row, "%s  $%d\n%s %s" % [food["name"], price, food["description"], have])
+	text.custom_minimum_size.x -= ICON_FRAME_PX * ICON_SCALE + 10.0
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var full: bool = Health.room_for_rations() < ration_days or Health.room_for_fresh() < fresh_days
+	var buy: Button = _button(row, "Full" if full else "Buy", _buy_food.bind(food))
+	buy.disabled = full or GameState.money < price
+	buy.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
+
+func _buy_food(food: Dictionary) -> void:
+	if not GameState.spend_money(TownTier.get_price(int(food["price"]))):
+		EventBus.message.emit("You can't afford that.")
+		return
+	Health.add_food(int(food["rations"]), int(food["fresh"]))
+	EventBus.food_bought.emit(str(food["id"]))
+	EventBus.message.emit("You bought: %s." % food["name"])
+	_rebuild()
+
+
+## An item's icon (assets/sprites/items/<icon_name>.png) in a frame,
+## centred beside its row.
+func _item_picture(icon_name: String) -> Control:
 	var frame := TextureRect.new()
 	frame.texture = load(ICON_DIR + "slot.png")
 	frame.custom_minimum_size = Vector2(ICON_FRAME_PX, ICON_FRAME_PX) * ICON_SCALE
 	frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	frame.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var path: String = ICON_DIR + tool_id + ".png"
+	var path: String = ICON_DIR + icon_name + ".png"
 	if ResourceLoader.exists(path):
 		var icon := TextureRect.new()
 		icon.texture = load(path)
@@ -263,7 +299,7 @@ func _buy(tool_id: String) -> void:
 func _rest(cost: int) -> void:
 	if cost > 0 and not GameState.spend_money(cost):
 		return
-	GameState.advance_day()
+	GameState.advance_day("bed" if cost > 0 else "stable")
 	_close()
 	EventBus.rested.emit()
 	EventBus.save_requested.emit()

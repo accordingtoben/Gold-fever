@@ -13,7 +13,7 @@ extends Node2D
 ## a wheel in a ditch that runs dry stands still until the water's back.
 ## With a quicksilver flask (data/quicksilver.json) you can put quicksilver
 ## in the riffles: it catches more of the fine gold as amalgam, but cooking
-## the quicksilver off when you collect poisons you a little (GameState).
+## the quicksilver off when you collect poisons you a little (Health).
 ## Everything about it is saved. Numbers live in res://data/water_wheel.json.
 
 const DATA_PATH: String = "res://data/water_wheel.json"
@@ -155,7 +155,7 @@ func _hand_over_caught() -> void:
 		return
 	Inventory.add_concentrate(_caught)
 	if _amalgam > 0.0:
-		GameState.add_quicksilver_exposure(_amalgam)
+		Health.add_quicksilver_exposure(_amalgam)
 	_caught = 0.0
 	_amalgam = 0.0
 
@@ -327,8 +327,9 @@ func _build_window() -> void:
 			_use_quicksilver = not _use_quicksilver
 			_build_window())
 		box.add_child(mercury)
-		if GameState.quicksilver_symptom() != "":
-			_label(box, "You're suffering from the quicksilver (%s)." % GameState.quicksilver_symptom())
+		var poisoned: String = str(Health.get_symptom("quicksilver").get("name", ""))
+		if poisoned != "":
+			_label(box, "You're suffering from the quicksilver (%s)." % poisoned)
 
 	var collect := Button.new()
 	if _caught <= 0.0:

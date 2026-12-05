@@ -179,10 +179,12 @@ signal water_wheel_failed(reason: String)
 signal water_wheel_loaded(buckets: int)
 signal water_wheel_collected(grams: float)
 signal water_wheel_done
-## Quicksilver (GameState): poisoning built up by retorting amalgam, and the
-## symptom it causes ("" if none); a new, worse symptom has set in.
-signal quicksilver_exposure_changed(exposure: float, symptom: String)
-signal quicksilver_poisoned(symptom: String)
+## Health: food carried or a condition changed (read Health for the
+## details); a symptom set in or got worse.
+signal health_changed
+signal health_worsened(symptom: String)
+## Food bought at the general store (data/health.json provisions id).
+signal food_bought(food_id: String)
 
 ## The arrastra (ArrastraSystem): X builds it and hitches the mule, or packs
 ## it up; why not. Sacks of ore tipped in, gold collected from it, and the

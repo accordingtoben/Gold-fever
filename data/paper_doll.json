@@ -27,6 +27,7 @@
 		{ "id": "paydirt", "label": "Paydirt", "icon": "paydirt" },
 		{ "id": "pan_loads", "label": "Pan loads", "icon": "pan_load" },
 		{ "id": "concentrate", "label": "Concentrate", "icon": "concentrate" },
+		{ "id": "food", "label": "Food", "icon": "rations" },
 		{ "id": "cash", "label": "Cash", "icon": "cash" }
 	],
 	"placeholder_alpha": 0.22,

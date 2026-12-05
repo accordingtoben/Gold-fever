@@ -2,7 +2,8 @@ extends CanvasLayer
 ## The morning title card. Whenever a new day starts (sleeping in the tent,
 ## resting in town, passing out, or loading a game) the screen goes black,
 ## the day number, the gold you carry and today's gold price fade in big in
-## the middle, then the whole card fades away to reveal the morning.
+## the middle, with what you had for breakfast, the food you have left and
+## how you're feeling (Health), then the whole card fades away.
 ## The game keeps running underneath; the card only covers the screen.
 ## Timings, sizes and colours live in res://data/morning.json.
 
@@ -14,6 +15,9 @@ var _text_box: VBoxContainer
 var _day_label: Label
 var _gold_label: Label
 var _price_label: Label
+var _food_label: Label
+var _health_label: Label
+var _report_label: Label
 var _tween: Tween
 var _show_queued: bool = false
 ## The gold price the last card showed, to say whether it went up or down.
@@ -66,6 +70,13 @@ func _fill_in() -> void:
 		_price_label.text += "  (%s $%.2f)" % ["up" if up else "down", absf(price - _last_price)]
 		_price_label.add_theme_color_override("font_color", Color(str(_data["up_color" if up else "down_color"])))
 	_last_price = price
+	_food_label.text = "Food: %d day%s of rations, %d of fresh food" % [Health.rations, "" if Health.rations == 1 else "s", Health.fresh]
+	var symptoms: PackedStringArray = Health.get_symptoms()
+	_health_label.text = "In good health" if symptoms.is_empty() else "Feeling: " + ", ".join(symptoms)
+	_health_label.add_theme_color_override("font_color",
+		Color(str(_data["text_color"] if symptoms.is_empty() else _data["down_color"])))
+	_report_label.text = Health.morning_report
+	_report_label.visible = Health.morning_report != ""
 
 
 func _build() -> void:
@@ -90,6 +101,11 @@ func _build() -> void:
 	_text_box.add_child(gap)
 	_gold_label = _label(int(_data["line_font_size"]), Color(str(_data["text_color"])))
 	_price_label = _label(int(_data["line_font_size"]), Color(str(_data["text_color"])))
+	_food_label = _label(int(_data["line_font_size"]), Color(str(_data["text_color"])))
+	_health_label = _label(int(_data["line_font_size"]), Color(str(_data["text_color"])))
+	_report_label = _label(int(_data["report_font_size"]), Color(str(_data["text_color"])))
+	_report_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_report_label.custom_minimum_size = Vector2(float(_data["report_width"]), 0)
 	visible = false
 
 

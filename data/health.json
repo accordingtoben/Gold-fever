@@ -1,0 +1,65 @@
+{
+	"starting_rations": 5,
+	"starting_fresh": 0,
+	"max_rations": 21,
+	"max_fresh": 6,
+	"fresh_cures_scurvy_days": 5,
+	"max_total_stamina_penalty": 0.8,
+	"provisions": [
+		{
+			"id": "rations",
+			"name": "Salt pork, beans and flour",
+			"description": "A week of plain miner's grub. It keeps you fed, but with nothing fresh you'll get scurvy in time.",
+			"icon": "rations",
+			"rations": 7,
+			"fresh": 0,
+			"price": 8
+		},
+		{
+			"id": "fresh",
+			"name": "Potatoes and onions",
+			"description": "Three days of fresh food, eaten before your rations. It keeps scurvy away and cures it.",
+			"icon": "fresh_food",
+			"rations": 0,
+			"fresh": 3,
+			"price": 10
+		}
+	],
+	"rest": {
+		"bed": { "proper_rest": true, "illness_recovery_multiplier": 2.0 },
+		"tent": { "proper_rest": true, "illness_recovery_multiplier": 1.0 },
+		"stable": { "proper_rest": false, "illness_recovery_multiplier": 1.0 },
+		"rough": { "proper_rest": false, "illness_recovery_multiplier": 1.0 }
+	},
+	"conditions": {
+		"hunger": {
+			"label": "days without food",
+			"recovered": "A square meal has your strength coming back.",
+			"easing": "You're feeling a little stronger.",
+			"symptoms": [
+				{ "at": 1, "name": "hungry", "stamina_penalty": 0.2, "warning": "You had nothing to eat this morning. Buy food at the general store." },
+				{ "at": 2, "name": "starving", "stamina_penalty": 0.45, "warning": "You're starving. You can barely swing a shovel. Get food from the store!" },
+				{ "at": 4, "name": "wasting away", "stamina_penalty": 0.7, "warning": "You're wasting away from hunger. Eat something before it's too late." }
+			]
+		},
+		"scurvy": {
+			"label": "days without fresh food",
+			"recovered": "The scurvy has cleared up.",
+			"easing": "Your scurvy is easing.",
+			"symptoms": [
+				{ "at": 10, "name": "sore gums", "stamina_penalty": 0.1, "warning": "Your gums are sore and bleeding: the start of scurvy. Fresh potatoes or onions would help." },
+				{ "at": 16, "name": "scurvy", "stamina_penalty": 0.3, "warning": "Scurvy: your joints ache and old cuts are opening. You need fresh food." },
+				{ "at": 24, "name": "bad scurvy", "stamina_penalty": 0.55, "warning": "Bad scurvy has you weak and aching all over. Eat fresh food for days to get over it." }
+			]
+		},
+		"rest": {
+			"label": "rough nights in a row",
+			"recovered": "A proper night's sleep has set you right.",
+			"easing": "You feel a little more rested.",
+			"symptoms": [
+				{ "at": 3, "name": "worn out", "stamina_penalty": 0.15, "warning": "Nights in the stable and out in the open are wearing you down. Sleep in a bed or your tent." },
+				{ "at": 6, "name": "exhausted", "stamina_penalty": 0.3, "warning": "You're exhausted from sleeping rough. A proper night in a bed or a tent would set you right." }
+			]
+		}
+	}
+}
