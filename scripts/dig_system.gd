@@ -6,17 +6,20 @@ extends Node
 ## the cell and puts it in a bucket of paydirt (EventBus.dug). The gold stays
 ## hidden inside the paydirt until it's panned. Passing out mid-dig cancels
 ## it (EventBus.dig_cancelled). The Esc menu pauses the dig timer too.
+## Quartz outcrops (ClueLayer) are solid rock: only a pick breaks them.
 ## Rules and numbers live in res://data/dig.json.
 
 const DATA_PATH: String = "res://data/dig.json"
 
 var _map: WorldMap
 var _deposits: DepositGrid
+var _clues: ClueLayer
 var _rng := RandomNumberGenerator.new()
 var _next_dig_msec: int = 0
 var _modal_open: bool = false
 
 var _required_kind: String = ""
+var _rock_kind: String = ""
 var _stamina_cost: float = 0.0
 var _grams_at_full: float = 0.0
 var _variance: float = 0.0
@@ -34,6 +37,7 @@ var _digging: bool = false
 func _ready() -> void:
 	var data: Dictionary = DataLoader.load_json(DATA_PATH)
 	_required_kind = str(data["required_tool_kind"])
+	_rock_kind = str(data["rock_tool_kind"])
 	_stamina_cost = float(data["stamina_cost"])
 	_grams_at_full = float(data["grams_per_bucket_at_full_richness"])
 	_variance = float(data["yield_variance"])
@@ -49,6 +53,7 @@ func _ready() -> void:
 
 	EventBus.map_generated.connect(func(map: WorldMap) -> void: _map = map)
 	EventBus.deposits_generated.connect(func(grid: DepositGrid) -> void: _deposits = grid)
+	EventBus.clues_generated.connect(func(layer: ClueLayer) -> void: _clues = layer)
 	EventBus.dig_requested.connect(_on_dig_requested)
 	EventBus.modal_opened.connect(func() -> void: _modal_open = true)
 	EventBus.modal_closed.connect(func() -> void: _modal_open = false)
@@ -69,6 +74,10 @@ func _on_dig_requested(world_position: Vector2) -> void:
 	var cell: Vector2i = _map.world_to_cell(world_position)
 	if not _map.is_diggable(cell):
 		EventBus.dig_failed.emit("You can't dig here.")
+		return
+	if _clues != null and _clues.get_clue(cell) == ClueLayer.Clue.QUARTZ \
+			and not ToolCatalog.has_kind(tools, _rock_kind):
+		EventBus.dig_failed.emit("Solid quartz rock. You need a pick to break it (general store).")
 		return
 	if Inventory.is_paydirt_full():
 		EventBus.dig_failed.emit("Your buckets are full. Classify (F) or pan (Q) them at the river.")

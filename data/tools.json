@@ -10,7 +10,7 @@
 	"steel_pan": {
 		"name": "Steel pan",
 		"kind": "pan",
-		"tier": 2,
+		"tier": 1,
 		"price": 60,
 		"requires": "tin_pan",
 		"replaces": "tin_pan",
@@ -45,6 +45,22 @@
 		"description": "Bites deeper for less effort: digging costs 30% less stamina.",
 		"stats": { "stamina_cost_multiplier": 0.7 }
 	},
+	"pickaxe": {
+		"name": "Pick",
+		"kind": "pick",
+		"tier": 1,
+		"price": 30,
+		"description": "Breaks through quartz outcrops (Space on the rock). The veins under them carry the richest gold.",
+		"stats": {}
+	},
+	"dry_wash_blanket": {
+		"name": "Dry-wash blanket",
+		"kind": "blanket",
+		"tier": 1,
+		"price": 20,
+		"description": "Winnow dirt in the wind, away from water (Q). Slower than panning and more gold blows away, but it works anywhere.",
+		"stats": {}
+	},
 	"hand_lens": {
 		"name": "Hand lens",
 		"kind": "lens",
@@ -72,7 +88,7 @@
 	"sluice_box": {
 		"name": "Sluice box",
 		"kind": "sluice",
-		"tier": 2,
+		"tier": 4,
 		"price": 120,
 		"description": "Set it in the river (B) and run your pan loads through it (E): they wash down into one concentrate pan that's quick to pan out.",
 		"stats": {}

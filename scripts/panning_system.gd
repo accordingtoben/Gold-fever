@@ -7,6 +7,7 @@ extends CanvasLayer
 ## the share of the hidden gold that survives goes to Inventory.
 ## Rules and base numbers live in res://data/panning.json; a better pan
 ## (data/tools.json) raises the safe line and cuts gold losses.
+## Away from water, Q hands over to DryWashSystem if you own a blanket.
 
 const DATA_PATH: String = "res://data/panning.json"
 
@@ -40,7 +41,11 @@ func _on_pan_requested(world_position: Vector2) -> void:
 		EventBus.pan_failed.emit("No paydirt to pan. Dig some first (Space).")
 		return
 	if not _map.is_near_water(_map.world_to_cell(world_position)):
-		EventBus.pan_failed.emit("Stand at the water's edge to pan.")
+		# Away from water a dry-wash blanket can winnow the dirt instead.
+		if ToolCatalog.has_kind(tools, str(_data["dry_tool_kind"])):
+			EventBus.dry_wash_requested.emit(world_position)
+		else:
+			EventBus.pan_failed.emit("Stand at the water's edge to pan (or buy a dry-wash blanket to work away from water).")
 		return
 
 	var settings: Dictionary = _with_tool_stats(tools)

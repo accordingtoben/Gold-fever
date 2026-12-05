@@ -1,5 +1,6 @@
 {
 	"required_tool_kind": "pan",
+	"dry_tool_kind": "blanket",
 	"tilt_speed": 1.2,
 	"level_speed": 1.6,
 	"wash_rate": 0.35,

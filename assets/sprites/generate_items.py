@@ -107,6 +107,34 @@ def shovel(blade, blade_dark):
     return c.outline()
 
 
+def pickaxe():
+    c = Canvas()
+    c.line(3, 14, 11, 4, WOOD, thick=2)  # handle
+    head = rgb(140, 142, 150)
+    # curved iron head across the top of the handle
+    c.line(4, 4, 8, 2.5, head, thick=2)
+    c.line(8, 2.5, 12, 3, head, thick=2)
+    c.line(12, 3, 15, 6, head)
+    c.set(3, 5, head)
+    c.set(5, 3, rgb(220, 222, 228))  # shine
+    c.set(9, 2, rgb(220, 222, 228))
+    return c.outline()
+
+
+def dry_wash_blanket():
+    c = Canvas()
+    wool = rgb(176, 58, 46)
+    wool_dark = rgb(132, 40, 34)
+    c.poly([(1, 6), (15, 4), (15, 13), (1, 14)], wool)
+    for x in range(1, 16):  # two dark stripes, Hudson's-blanket style
+        c.set(x, 7 - x * 0.14, wool_dark)
+        c.set(x, 11 - x * 0.07, wool_dark)
+    for x, y in ((6, 9), (8, 9), (10, 10), (7, 10), (9, 8)):
+        c.set(x, y, rgb(150, 118, 78))  # dirt being winnowed
+    c.set(8, 9, rgb(255, 214, 70))  # a speck of gold
+    return c.outline()
+
+
 def hand_lens():
     c = Canvas()
     c.line(9, 9, 14, 14, WOOD_DARK, thick=2)
@@ -287,6 +315,8 @@ ICONS = {
     "riffled_pan": lambda: pan(rgb(132, 144, 160), rgb(96, 108, 124), riffles=rgb(64, 72, 86)),
     "shovel": lambda: shovel(rgb(150, 150, 156), rgb(108, 108, 116)),
     "steel_shovel": lambda: shovel(rgb(170, 186, 206), rgb(118, 134, 158)),
+    "pickaxe": pickaxe,
+    "dry_wash_blanket": dry_wash_blanket,
     "hand_lens": hand_lens,
     "fine_mesh_classifier": classifier,
     "extra_buckets": extra_buckets,

@@ -75,6 +75,8 @@ func _ready() -> void:
 	EventBus.sluice_run_started.connect(func(_s: float, _p: Vector2) -> void: _show_message("Working the sluice..."))
 	EventBus.dig_failed.connect(_show_message)
 	EventBus.pan_failed.connect(_show_message)
+	EventBus.dry_wash_failed.connect(_show_message)
+	EventBus.dry_wash_started.connect(func(_s: float, _p: Vector2) -> void: _show_message("Winnowing the dirt in your blanket..."))
 	EventBus.panned.connect(_on_panned)
 	EventBus.message.connect(_show_message)
 	EventBus.sample_failed.connect(_show_message)
@@ -185,7 +187,7 @@ func _refresh() -> void:
 			roundi(_stamina), roundi(_stamina_max), _buckets, _bucket_capacity, _pan_loads, _concentrates
 		],
 		"Tools: %s" % ", ".join(_tool_names()),
-		"[Space dig  R sample  F classify, Q pan (at water)  T tent  B sluice  E use  C character  Tab map  M mute  Esc menu  |  debug: F1 +1g  F2 +$50  F3 next day  F4 new game  F6 deposits  F7 +2h  F9 save  F10 load]",
+		"[Space dig  R sample  F classify, Q pan (at water, or blanket away)  T tent  B sluice  E use  C character  Tab map  M mute  Esc menu  |  debug: F1 +1g  F2 +$50  F3 next day  F4 new game  F6 deposits  F7 +2h  F9 save  F10 load]",
 	]
 	if _message != "":
 		lines.append(_message)

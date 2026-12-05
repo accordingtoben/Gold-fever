@@ -1,5 +1,6 @@
 {
 	"required_tool_kind": "shovel",
+	"rock_tool_kind": "pick",
 	"stamina_cost": 10.0,
 	"grams_per_bucket_at_full_richness": 2.0,
 	"yield_variance": 0.3,

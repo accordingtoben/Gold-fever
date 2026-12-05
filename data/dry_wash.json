@@ -1,0 +1,9 @@
+{
+	"required_tool_kind": "blanket",
+	"seconds": 4.0,
+	"tosses_per_second": 1.5,
+	"stamina_cost": 8.0,
+	"hours": 0.4,
+	"gold_kept": 0.6,
+	"gold_kept_variance": 0.1
+}

@@ -6,10 +6,12 @@
 		{ "id": "lens", "label": "Lens", "side": "left", "kinds": ["lens"], "placeholder": "hand_lens" },
 		{ "id": "pan", "label": "Pan", "side": "right", "kinds": ["pan"], "placeholder": "tin_pan" },
 		{ "id": "dig", "label": "Shovel", "side": "right", "kinds": ["shovel"], "placeholder": "shovel" },
+		{ "id": "pick", "label": "Pick", "side": "right", "kinds": ["pick"], "placeholder": "pickaxe" },
 		{ "id": "classifier", "label": "Classifier", "side": "right", "kinds": ["classifier"], "placeholder": "fine_mesh_classifier" },
 		{ "id": "camp", "label": "Camp", "side": "right", "kinds": ["tent"], "placeholder": "tent" },
 		{ "id": "buckets", "label": "Buckets", "side": "bottom", "kinds": ["buckets"], "placeholder": "extra_buckets" },
 		{ "id": "barrow", "label": "Barrow", "side": "bottom", "kinds": ["barrow"], "placeholder": "wheelbarrow" },
+		{ "id": "blanket", "label": "Blanket", "side": "bottom", "kinds": ["blanket"], "placeholder": "dry_wash_blanket" },
 		{ "id": "sluice", "label": "Sluice", "side": "bottom", "kinds": ["sluice"], "placeholder": "sluice_box" }
 	],
 	"pack": [

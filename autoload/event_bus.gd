@@ -139,6 +139,15 @@ signal sluice_ran(loads: int)
 ## Number of concentrate pans carried changed.
 signal concentrates_changed(count: int)
 
+## Dry washing (DryWashSystem): Q away from water with a blanket. Started
+## with how long it takes and where; a toss of the blanket; done (gold
+## kept); or why it couldn't start.
+signal dry_wash_requested(world_position: Vector2)
+signal dry_wash_started(seconds: float, world_position: Vector2)
+signal dry_wash_toss
+signal dry_washed(grams: float)
+signal dry_wash_failed(reason: String)
+
 ## Town tiers (TownTier forwards these): the town grew to a new tier, the
 ## Town Fund total changed, or a gameplay milestone was reached.
 signal tier_changed(new_tier: int, tier_name: String)
