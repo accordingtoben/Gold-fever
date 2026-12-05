@@ -1,0 +1,10 @@
+{
+	"required_tool_kind": "sluice",
+	"gold_kept": 0.95,
+	"seconds_per_load": 1.2,
+	"hours_per_load": 0.2,
+	"stamina_per_load": 3.0,
+	"concentrate_start_gravel": 0.3,
+	"flow_frames_per_second": 6.0,
+	"running_frames_per_second": 14.0
+}

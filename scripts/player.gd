@@ -4,7 +4,9 @@ extends CharacterBody2D
 ## (child node "Sprite2D" showing assets/sprites/miner.png), which faces the
 ## way you walk and plays a walk cycle while moving. While a dig is in
 ## progress (EventBus.dig_started) the miner stands still and swings the
-## shovel, sending EventBus.dig_stroke each time it hits the ground.
+## shovel, sending EventBus.dig_stroke each time it hits the ground. The
+## same shovel swing feeds the sluice box (EventBus.sluice_run_started),
+## sending sluice_stroke instead.
 ## Sleeping in the tent (CampSystem): he walks to the door and vanishes
 ## inside, then in the morning climbs out and walks clear of it.
 ## Sends dig/classify/pan/sample/interact requests on EventBus; stands still while a
@@ -47,6 +49,8 @@ var _dig_column: int = -1
 ## Which way to dig: the dig frames only face left or right, so this keeps
 ## the last sideways direction walked (-1 left, 1 right).
 var _dig_side: int = 1
+## The shovel is feeding the sluice rather than digging the ground.
+var _sluicing: bool = false
 ## Walking under script control (into or out of the tent).
 var _auto_walking: bool = false
 
@@ -68,6 +72,10 @@ func _ready() -> void:
 	EventBus.modal_opened.connect(func() -> void: _busy = true)
 	EventBus.modal_closed.connect(func() -> void: _busy = false)
 	EventBus.dig_started.connect(_on_dig_started)
+	EventBus.sluice_run_started.connect(_on_sluice_run_started)
+	EventBus.sluice_ran.connect(func(_loads: int) -> void:
+		_digging = false
+		_sluicing = false)
 	EventBus.dug.connect(func(_cell: Vector2i) -> void: _digging = false)
 	EventBus.dig_cancelled.connect(func() -> void: _digging = false)
 	EventBus.camp_sleep_started.connect(_on_camp_sleep_started)
@@ -109,6 +117,14 @@ func _physics_process(delta: float) -> void:
 	_animate(delta)
 
 
+func _on_sluice_run_started(_seconds: float, sluice_position: Vector2) -> void:
+	_on_dig_started(0.0)
+	_sluicing = true
+	var dx: float = sluice_position.x - global_position.x
+	if absf(dx) > 4.0:
+		_dig_side = -1 if dx < 0.0 else 1
+
+
 func _on_dig_started(_seconds: float) -> void:
 	_digging = true
 	_dig_time = 0.0
@@ -123,7 +139,10 @@ func _animate(delta: float) -> void:
 		_dig_time += delta
 		var dig_column: int = DIG_CYCLE[floori(_dig_time * dig_fps) % DIG_CYCLE.size()]
 		if dig_column != _dig_column and dig_column == DIG_STRIKE_COLUMN:
-			EventBus.dig_stroke.emit()
+			if _sluicing:
+				EventBus.sluice_stroke.emit()
+			else:
+				EventBus.dig_stroke.emit()
 		_dig_column = dig_column
 		sprite.frame_coords = Vector2i(dig_column, ROW_DIG_LEFT if _dig_side < 0 else ROW_DIG_RIGHT)
 		return
@@ -152,6 +171,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		EventBus.classify_requested.emit(global_position)
 	elif event.is_action_pressed("tent"):
 		EventBus.tent_requested.emit(global_position, facing)
+	elif event.is_action_pressed("sluice"):
+		EventBus.sluice_requested.emit(global_position, facing)
 	elif event.is_action_pressed("pan"):
 		EventBus.pan_requested.emit(global_position)
 	elif event.is_action_pressed("sample"):
@@ -227,6 +248,7 @@ func load_state(data: Dictionary) -> void:
 ## Registers default keys for any action not already defined in
 ## Project Settings > Input Map (rebinding there takes precedence):
 ## WASD/arrows move, Space dig, F classify, Q pan, R soil sample, T tent,
+## B sluice box,
 ## E interact (shops, tent),
 ## Space tilts the pan in the minigame, H skips the tutorial, M mutes sound,
 ## C opens the character screen, Esc opens the pause menu.
@@ -244,6 +266,7 @@ func _ensure_input_actions() -> void:
 		"classify": [KEY_F],
 		"character": [KEY_C],
 		"tent": [KEY_T],
+		"sluice": [KEY_B],
 		"skip_tutorial": [KEY_H],
 		"mute": [KEY_M],
 		"pause_menu": [KEY_ESCAPE],

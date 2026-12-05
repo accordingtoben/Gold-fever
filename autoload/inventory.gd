@@ -1,7 +1,8 @@
 extends Node
 ## What the player is carrying: gold (in grams), owned tools, buckets of
-## paydirt, and pan loads (several buckets classified down into one pan).
-## Each bucket or pan load hides how many grams of gold it holds until panned.
+## paydirt, pan loads (several buckets classified down into one pan), and
+## concentrate (pan loads washed through the sluice into one gravel-light pan).
+## Each of those hides how many grams of gold it holds until panned.
 ## Every change is announced on EventBus.
 
 var gold_grams: float = 0.0
@@ -14,6 +15,8 @@ var _paydirt: PackedFloat32Array = PackedFloat32Array()
 ## Hidden gold content (grams) of each classified pan load. These are small
 ## and don't count against bucket capacity.
 var _pan_loads: PackedFloat32Array = PackedFloat32Array()
+## Hidden gold content (grams) of each concentrate pan from the sluice.
+var _concentrates: PackedFloat32Array = PackedFloat32Array()
 
 
 func _ready() -> void:
@@ -27,6 +30,8 @@ func new_game(data: Dictionary) -> void:
 	_paydirt.clear()
 	_pan_loads.clear()
 	EventBus.pan_loads_changed.emit(0)
+	_concentrates.clear()
+	EventBus.concentrates_changed.emit(0)
 	_tools.clear()
 	for tool_id: Variant in data["starting_tools"]:
 		_tools.append(str(tool_id))
@@ -48,6 +53,7 @@ func save_state() -> Dictionary:
 		"tools": _tools.duplicate(),
 		"paydirt": _paydirt.duplicate(),
 		"pan_loads": _pan_loads.duplicate(),
+		"concentrates": _concentrates.duplicate(),
 	}
 
 
@@ -60,6 +66,8 @@ func load_state(data: Dictionary) -> void:
 	_paydirt = PackedFloat32Array(data["paydirt"])
 	_pan_loads = PackedFloat32Array(data.get("pan_loads", [])) # older saves have none
 	EventBus.pan_loads_changed.emit(_pan_loads.size())
+	_concentrates = PackedFloat32Array(data.get("concentrates", []))
+	EventBus.concentrates_changed.emit(_concentrates.size())
 	EventBus.gold_changed.emit(gold_grams)
 	EventBus.tools_changed.emit(get_tools())
 	_update_capacity()
@@ -152,6 +160,38 @@ func take_pan_load() -> float:
 	var grams: float = _pan_loads[0]
 	_pan_loads.remove_at(0)
 	EventBus.pan_loads_changed.emit(_pan_loads.size())
+	return grams
+
+
+## Takes every pan load and returns their combined hidden gold (0 if none).
+func take_all_pan_loads() -> float:
+	var grams: float = 0.0
+	for g: float in _pan_loads:
+		grams += g
+	_pan_loads.clear()
+	EventBus.pan_loads_changed.emit(0)
+	return grams
+
+
+# --- Concentrate (from the sluice) ---
+
+func get_concentrate_count() -> int:
+	return _concentrates.size()
+
+
+func add_concentrate(grams: float) -> void:
+	_concentrates.append(maxf(grams, 0.0))
+	EventBus.concentrates_changed.emit(_concentrates.size())
+
+
+## Removes the oldest concentrate pan and returns its hidden gold (grams),
+## or -1.0 if there are none.
+func take_concentrate() -> float:
+	if _concentrates.is_empty():
+		return -1.0
+	var grams: float = _concentrates[0]
+	_concentrates.remove_at(0)
+	EventBus.concentrates_changed.emit(_concentrates.size())
 	return grams
 
 

@@ -122,6 +122,23 @@ signal camp_sleep_finished(door: Vector2, outside: Vector2)
 ## ...and tells the camp once they're out and can move again.
 signal player_left_tent
 
+## The player pressed the sluice key (B): set the sluice box in the water
+## in front of them, or pack it up if they're next to it.
+signal sluice_requested(world_position: Vector2, facing: Vector2)
+signal sluice_placed(cell: Vector2i)
+signal sluice_packed
+## Placing / packing / running was refused; `reason` is player-facing text.
+signal sluice_failed(reason: String)
+## Pan loads are being shovelled into the sluice at `sluice_position` for
+## `seconds`; the player works the shovel toward it.
+signal sluice_run_started(seconds: float, sluice_position: Vector2)
+## Each shovelful into the sluice (animation beat).
+signal sluice_stroke
+## A run finished: `loads` pan loads became one concentrate pan.
+signal sluice_ran(loads: int)
+## Number of concentrate pans carried changed.
+signal concentrates_changed(count: int)
+
 ## Mute / unmute all sound (the Esc menu's Sound button).
 signal mute_toggle_requested
 

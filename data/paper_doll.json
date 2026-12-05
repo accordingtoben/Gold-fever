@@ -9,12 +9,14 @@
 		{ "id": "classifier", "label": "Classifier", "side": "right", "kinds": ["classifier"], "placeholder": "fine_mesh_classifier" },
 		{ "id": "camp", "label": "Camp", "side": "right", "kinds": ["tent"], "placeholder": "tent" },
 		{ "id": "buckets", "label": "Buckets", "side": "bottom", "kinds": ["buckets"], "placeholder": "extra_buckets" },
-		{ "id": "barrow", "label": "Barrow", "side": "bottom", "kinds": ["barrow"], "placeholder": "wheelbarrow" }
+		{ "id": "barrow", "label": "Barrow", "side": "bottom", "kinds": ["barrow"], "placeholder": "wheelbarrow" },
+		{ "id": "sluice", "label": "Sluice", "side": "bottom", "kinds": ["sluice"], "placeholder": "sluice_box" }
 	],
 	"pack": [
 		{ "id": "gold", "label": "Gold", "icon": "gold" },
 		{ "id": "paydirt", "label": "Paydirt", "icon": "paydirt" },
 		{ "id": "pan_loads", "label": "Pan loads", "icon": "pan_load" },
+		{ "id": "concentrate", "label": "Concentrate", "icon": "concentrate" },
 		{ "id": "cash", "label": "Cash", "icon": "cash" }
 	],
 	"placeholder_alpha": 0.22

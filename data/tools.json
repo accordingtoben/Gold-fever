@@ -61,6 +61,13 @@
 		"description": "Pitch it anywhere (T) and sleep out in the field (E) instead of walking back to town.",
 		"stats": {}
 	},
+	"sluice_box": {
+		"name": "Sluice box",
+		"kind": "sluice",
+		"price": 120,
+		"description": "Set it in the river (B) and run your pan loads through it (E): they wash down into one concentrate pan that's quick to pan out.",
+		"stats": {}
+	},
 	"extra_buckets": {
 		"name": "Extra buckets",
 		"kind": "buckets",

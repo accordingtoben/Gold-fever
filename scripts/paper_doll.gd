@@ -247,6 +247,8 @@ func _pack_value(id: String) -> Array:
 				"Paydirt: %d of %d buckets\nClassify (F) or pan (Q) it at the river." % [Inventory.get_paydirt_count(), Inventory.paydirt_capacity]]
 		"pan_loads":
 			return [str(Inventory.get_pan_load_count()), "Pan loads: %d\nPan them at the river (Q)." % Inventory.get_pan_load_count()]
+		"concentrate":
+			return [str(Inventory.get_concentrate_count()), "Concentrate: %d\nFrom the sluice box. Quick to pan out (Q)." % Inventory.get_concentrate_count()]
 		"cash":
 			return ["$%d" % GameState.money, "Cash: $%d" % GameState.money]
 	return ["", id]

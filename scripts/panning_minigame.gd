@@ -62,6 +62,7 @@ func setup(data: Dictionary, bucket_grams: float) -> void:
 	_spill_loss = float(data["spill_loss_per_second"])
 	_result_seconds = float(data["result_seconds"])
 	_bucket_grams = bucket_grams
+	_gravel = float(data.get("start_gravel", 1.0)) # sluice concentrate starts low
 
 
 func _ready() -> void:

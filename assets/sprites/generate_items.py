@@ -16,6 +16,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from generate_miner import write_png  # noqa: E402
 from generate_tent import inside, tent  # noqa: E402
+from generate_sluice import frame as sluice_frame  # noqa: E402
 
 SIZE = 16
 OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "items")
@@ -165,6 +166,20 @@ def wheelbarrow():
     return c.outline()
 
 
+def sluice_icon():
+    c = Canvas()
+    c.px = [row[:] for row in sluice_frame(0)]
+    return c
+
+
+def concentrate():
+    """A pan of black sand from the sluice, glittering with gold."""
+    c = pan(rgb(196, 196, 202), rgb(156, 156, 164), load=rgb(40, 36, 38))
+    for x, y in ((5, 9), (8, 10), (11, 10), (6, 11), (9, 9), (7, 10), (10, 11)):
+        c.set(x, y, rgb(255, 214, 70))
+    return c
+
+
 def tent_icon():
     c = Canvas()
     c.px = [row[:] for row in tent(True)]
@@ -277,6 +292,8 @@ ICONS = {
     "extra_buckets": extra_buckets,
     "wheelbarrow": wheelbarrow,
     "tent": tent_icon,
+    "sluice_box": sluice_icon,
+    "concentrate": concentrate,
     "gold": gold,
     "paydirt": paydirt,
     "pan_load": pan_load,

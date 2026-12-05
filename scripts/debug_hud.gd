@@ -17,6 +17,7 @@ var _stamina_max: float = 0.0
 var _buckets: int = 0
 var _bucket_capacity: int = 0
 var _pan_loads: int = 0
+var _concentrates: int = 0
 var _gold_price: float = 0.0
 var _hour: float = 0.0
 var _message: String = ""
@@ -48,6 +49,7 @@ func _ready() -> void:
 	_buckets = Inventory.get_paydirt_count()
 	_bucket_capacity = Inventory.paydirt_capacity
 	_pan_loads = Inventory.get_pan_load_count()
+	_concentrates = Inventory.get_concentrate_count()
 	_gold_price = GameState.gold_price
 	_hour = GameState.time_of_day
 
@@ -66,6 +68,11 @@ func _ready() -> void:
 		_show_message("You classify %d buckets down into one pan load." % buckets))
 	EventBus.classify_failed.connect(_show_message)
 	EventBus.tent_failed.connect(_show_message)
+	EventBus.sluice_failed.connect(_show_message)
+	EventBus.concentrates_changed.connect(func(count: int) -> void:
+		_concentrates = count
+		_refresh())
+	EventBus.sluice_run_started.connect(func(_s: float, _p: Vector2) -> void: _show_message("Working the sluice..."))
 	EventBus.dig_failed.connect(_show_message)
 	EventBus.pan_failed.connect(_show_message)
 	EventBus.panned.connect(_on_panned)
@@ -174,11 +181,11 @@ func _unhandled_input(event: InputEvent) -> void:
 func _refresh() -> void:
 	var lines: PackedStringArray = [
 		"Day %d  %s   $%d   Gold %.2f g   Gold price $%.2f/g" % [_day, _clock(), _money, _gold, _gold_price],
-		"Stamina %d/%d   Paydirt %d/%d buckets   Pan loads %d" % [
-			roundi(_stamina), roundi(_stamina_max), _buckets, _bucket_capacity, _pan_loads
+		"Stamina %d/%d   Paydirt %d/%d buckets   Pan loads %d   Concentrate %d" % [
+			roundi(_stamina), roundi(_stamina_max), _buckets, _bucket_capacity, _pan_loads, _concentrates
 		],
 		"Tools: %s" % ", ".join(_tool_names()),
-		"[Space dig  R sample  F classify, Q pan (at water)  T tent  E use building/tent  C character  M mute  Esc menu  |  debug: F1 +1g  F2 +$50  F3 next day  F4 new game  F6 deposits  F7 +2h  F9 save  F10 load]",
+		"[Space dig  R sample  F classify, Q pan (at water)  T tent  B sluice  E use  C character  M mute  Esc menu  |  debug: F1 +1g  F2 +$50  F3 next day  F4 new game  F6 deposits  F7 +2h  F9 save  F10 load]",
 	]
 	if _message != "":
 		lines.append(_message)
