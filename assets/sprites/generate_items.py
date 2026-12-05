@@ -18,6 +18,7 @@ from generate_miner import write_png  # noqa: E402
 from generate_tent import inside, tent  # noqa: E402
 from generate_sluice import frame as sluice_frame  # noqa: E402
 from generate_rocker import frame as rocker_frame  # noqa: E402
+from generate_mule import frame as mule_frame  # noqa: E402
 
 SIZE = 16
 OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "items")
@@ -139,6 +140,14 @@ def dry_wash_blanket():
 def rocker_icon():
     c = Canvas()
     c.px = [row[:] for row in rocker_frame(0.0)]
+    return c
+
+
+def mule_icon():
+    """The front of the mule (head, ears and pack), cropped to 16x16."""
+    c = Canvas()
+    full = mule_frame(0)
+    c.px = [row[7:23] for row in full[2:18]]
     return c
 
 
@@ -331,6 +340,7 @@ ICONS = {
     "tent": tent_icon,
     "sluice_box": sluice_icon,
     "rocker": rocker_icon,
+    "mule": mule_icon,
     "concentrate": concentrate,
     "gold": gold,
     "paydirt": paydirt,

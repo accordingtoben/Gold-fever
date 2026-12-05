@@ -93,6 +93,14 @@
 		"description": "A cradle for the riverbank (G to set up, E to work it). Shovel, rock and bucket water in to wash all your buckets down into one concentrate pan.",
 		"stats": {}
 	},
+	"mule": {
+		"name": "Pack mule",
+		"kind": "mule",
+		"tier": 2,
+		"price": 110,
+		"description": "A sure-footed pack mule that follows you everywhere. Carries 8 more buckets of paydirt.",
+		"stats": { "paydirt_capacity_bonus": 8 }
+	},
 	"sluice_box": {
 		"name": "Sluice box",
 		"kind": "sluice",

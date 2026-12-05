@@ -4,6 +4,7 @@
 		{ "id": "body", "label": "Coat", "side": "left", "kinds": ["coat"], "placeholder": "coat" },
 		{ "id": "feet", "label": "Boots", "side": "left", "kinds": ["boots"], "placeholder": "boots" },
 		{ "id": "lens", "label": "Lens", "side": "left", "kinds": ["lens"], "placeholder": "hand_lens" },
+		{ "id": "animal", "label": "Mule", "side": "left", "kinds": ["mule"], "placeholder": "mule" },
 		{ "id": "pan", "label": "Pan", "side": "right", "kinds": ["pan"], "placeholder": "tin_pan" },
 		{ "id": "dig", "label": "Shovel", "side": "right", "kinds": ["shovel"], "placeholder": "shovel" },
 		{ "id": "pick", "label": "Pick", "side": "right", "kinds": ["pick"], "placeholder": "pickaxe" },

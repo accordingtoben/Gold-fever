@@ -1,0 +1,10 @@
+{
+	"required_tool_kind": "mule",
+	"follow_distance": 44.0,
+	"walk_speed": 150.0,
+	"catch_up_speed": 260.0,
+	"teleport_distance": 400.0,
+	"walk_frames_per_second": 7.0,
+	"tail_swish_every_seconds": 4.0,
+	"tail_swish_seconds": 0.4
+}

@@ -69,7 +69,7 @@ Stretch goal (disabled by default): hydraulic monitor (1850s, but fits "one pers
 - [ ] 13. Milestones: fire TownTier.complete_milestone() from gameplay ("show_color" when a pan shows gold, "strike_rich_pocket", "long_tom_100_loads")
 - [x] 14. Tier 1: pick, and dry washing (winnow dirt in a blanket) for dry ground away from water
 - [x] 15. Tier 2: rocker/cradle minigame (one hand shovels, other hand rocks, bucket water in); pan cleanup of the rocker's concentrate
-- [ ] 16. Tier 2: mule companion (animal only) that increases carry capacity
+- [x] 16. Tier 2: mule companion (animal only) that increases carry capacity
 - [ ] 17. Tier 3: ditch and flume from a stream to a claim; long tom fed by the ditch (equipment is tied to its claim)
 - [ ] 18. Tier 3: coyote hole, a small solo tunnel dig for richer buried gravel
 - [ ] 19. Tier 4: water wheel powering a rocking or sluice rig (load it and walk away); linked sluice boxes
