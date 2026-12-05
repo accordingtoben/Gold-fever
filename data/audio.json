@@ -35,6 +35,9 @@
 		"panned": "gold",
 		"gold_sold": "coins",
 		"tool_bought": "bell",
+		"tier_changed": "bell",
+		"milestone_completed": "gold",
+		"town_fund_changed": "coins",
 		"rested": "morning",
 		"passed_out": "collapse"
 	},

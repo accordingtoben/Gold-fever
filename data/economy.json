@@ -6,5 +6,6 @@
 	"daily_volatility": 0.08,
 	"mean_reversion": 0.2,
 	"assay_fee_percent": 5.0,
-	"lodging_cost": 2
+	"lodging_cost": 2,
+	"town_fund_investments": [10, 50]
 }

@@ -1,13 +1,20 @@
 extends CanvasLayer
 ## The town's two buildings. Press interact (E) next to one to open its
 ## window (built in code; Esc or Leave closes it):
-##   Assay office: sell all carried gold at today's price, minus the fee.
-##   General store: buy tool upgrades (data/tools.json), or rest until
+##   Assay office: sell all carried gold at today's price, minus the fee
+##   (each sale counts toward the next town tier), and see the town's
+##   progress: the three gates for the next tier and the Town Fund, which
+##   you can invest in.
+##   General store: buy tool upgrades (data/tools.json) the town's tier
+##   stocks, at prices scaled by the tier (TownTier), or rest until
 ##   tomorrow (restores stamina; costs lodging, or free in the stable if
 ##   broke). Resting autosaves.
 ## Prices and fees live in res://data/economy.json and res://data/tools.json.
 
 const PANEL_WIDTH: float = 420.0
+## The store shows this many goods at once and scrolls the rest.
+const STORE_ROWS_VISIBLE: int = 4
+const STORE_ROW_HEIGHT: float = 76.0
 
 var _map: WorldMap
 ## Which window is open ("assay", "store"), or "" if none.
@@ -19,6 +26,18 @@ func _ready() -> void:
 	layer = 5 # above the HUD, below the panning minigame
 	EventBus.map_generated.connect(func(map: WorldMap) -> void: _map = map)
 	EventBus.interact_requested.connect(_on_interact_requested)
+	EventBus.tier_changed.connect(_on_tier_changed)
+	EventBus.milestone_completed.connect(_on_milestone_completed)
+
+
+func _on_tier_changed(new_tier: int, tier_name: String) -> void:
+	var year: int = int(TownTier.get_tier_data(new_tier).get("year", 0))
+	EventBus.message.emit("The town has grown into %s (%d)! New goods at the store." % [tier_name, year])
+
+
+func _on_milestone_completed(milestone_id: String) -> void:
+	var info: Dictionary = TownTier.get_milestone(milestone_id)
+	EventBus.message.emit("Milestone: %s." % str(info.get("description", milestone_id)))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -91,6 +110,54 @@ func _build_assay(box: VBoxContainer) -> void:
 	_label(box, "You carry %.2f g of gold, worth $%d after the fee." % [grams, payout])
 	var sell: Button = _button(box, "Sell all gold for $%d" % payout, _sell_all)
 	sell.disabled = payout < 1
+	box.add_child(HSeparator.new())
+	_build_town_progress(box)
+
+
+## The town's tier and what it needs to grow, plus the Town Fund buttons.
+func _build_town_progress(box: VBoxContainer) -> void:
+	_label(box, "THE TOWN: %s (tier %d)" % [TownTier.get_tier_name(), TownTier.current_tier], 16)
+	_label(box, "Store prices: x%.2f" % TownTier.get_price_multiplier())
+	var progress: Dictionary = TownTier.get_progress()
+	if progress.is_empty():
+		_label(box, "The town is fully grown.")
+		return
+	var gold: Dictionary = progress["gold"]
+	var fund: Dictionary = progress["fund"]
+	var milestone: Dictionary = progress["milestone"]
+	_label(box, "To grow into %s:" % progress["next_name"])
+	_label(box, "%s Gold sold here: $%d of $%d" % [_tick(gold["met"]), gold["have"], gold["need"]])
+	var project: Dictionary = progress["fund_project"] if progress["fund_project"] is Dictionary else {}
+	_label(box, "%s Town Fund (%s): $%d of $%d" % [_tick(fund["met"]), str(project.get("name", "town project")), fund["have"], fund["need"]])
+	if milestone["id"] != null:
+		var info: Dictionary = TownTier.get_milestone(str(milestone["id"]))
+		_label(box, "%s %s" % [_tick(milestone["met"]), str(info.get("description", milestone["id"]))])
+	if fund["met"]:
+		return
+	if project.has("description"):
+		_label(box, str(project["description"]))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	box.add_child(row)
+	var still_needed: int = int(fund["need"]) - int(fund["have"])
+	for step: Variant in GameState.economy["town_fund_investments"]:
+		var amount: int = mini(int(step), still_needed)
+		var invest: Button = _button(row, "Invest $%d" % amount, _invest.bind(amount))
+		invest.disabled = GameState.money < amount
+
+
+func _tick(met: bool) -> String:
+	return "[x]" if met else "[ ]"
+
+
+## The shop takes the money; TownTier only records it.
+func _invest(amount: int) -> void:
+	if amount <= 0 or not GameState.spend_money(amount):
+		EventBus.message.emit("You can't afford that.")
+		return
+	TownTier.add_to_fund(amount)
+	EventBus.message.emit("You put $%d into the Town Fund." % amount)
+	_rebuild()
 
 
 func _fee_percent() -> float:
@@ -109,6 +176,7 @@ func _sell_all() -> void:
 	GameState.add_money(payout)
 	EventBus.gold_sold.emit(grams, payout)
 	EventBus.message.emit("Sold %.2f g of gold for $%d." % [grams, payout])
+	TownTier.register_sale(payout) # after the message, so a "town has grown" note shows
 	_rebuild()
 
 
@@ -116,17 +184,26 @@ func _sell_all() -> void:
 
 func _build_store(box: VBoxContainer) -> void:
 	_label(box, "GENERAL STORE", 20)
-	_label(box, "You have $%d." % GameState.money)
+	_label(box, "%s prices (x%.2f). You have $%d." % [TownTier.get_tier_name(), TownTier.get_price_multiplier(), GameState.money])
 
 	var items: Array[String] = ToolCatalog.shop_items(Inventory.get_tools())
 	if items.is_empty():
-		_label(box, "Nothing left to buy: you own every upgrade.")
+		_label(box, "Nothing left to buy for now. The town will stock more as it grows.")
+	# The goods scroll, so a big store still fits on screen.
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size = Vector2(0, mini(items.size(), STORE_ROWS_VISIBLE) * STORE_ROW_HEIGHT)
+	box.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 8)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
 	for tool_id: String in items:
-		var price: int = ToolCatalog.price(tool_id)
+		var price: int = ToolCatalog.store_price(tool_id)
 		var info: Dictionary = ToolCatalog.get_info(tool_id)
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
-		box.add_child(row)
+		list.add_child(row)
 		var text: Label = _label(row, "%s  ($%d)\n%s" % [info["name"], price, info["description"]])
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var buy: Button = _button(row, "Buy", _buy.bind(tool_id))
@@ -142,7 +219,7 @@ func _build_store(box: VBoxContainer) -> void:
 
 
 func _buy(tool_id: String) -> void:
-	if not GameState.spend_money(ToolCatalog.price(tool_id)):
+	if not GameState.spend_money(ToolCatalog.store_price(tool_id)):
 		EventBus.message.emit("You can't afford that.")
 		return
 	var replaces: String = str(ToolCatalog.get_info(tool_id).get("replaces", ""))

@@ -22,8 +22,19 @@ static func display_name(tool_id: String) -> String:
 	return str(get_info(tool_id).get("name", tool_id))
 
 
+## The base price from tools.json.
 static func price(tool_id: String) -> int:
 	return int(get_info(tool_id).get("price", 0))
+
+
+## What the store charges today: the base price scaled by the town tier.
+static func store_price(tool_id: String) -> int:
+	return TownTier.get_price(price(tool_id))
+
+
+## The town tier a tool needs before the store stocks it (1 if not set).
+static func tier(tool_id: String) -> int:
+	return int(get_info(tool_id).get("tier", 1))
 
 
 ## True if any owned tool is of this kind.
@@ -50,13 +61,14 @@ static func bonus(owned: Array[String], key: String) -> float:
 	return result
 
 
-## Tools the store can sell right now: priced, not owned, and whose
-## "requires" tool (if any) is owned. In tools.json order.
+## Tools the store can sell right now: priced, not owned, stocked at the
+## current town tier, and whose "requires" tool (if any) is owned.
+## In tools.json order.
 static func shop_items(owned: Array[String]) -> Array[String]:
 	var items: Array[String] = []
 	for tool_id: String in _data():
 		var info: Dictionary = get_info(tool_id)
-		if price(tool_id) <= 0 or tool_id in owned:
+		if price(tool_id) <= 0 or tool_id in owned or not TownTier.is_tier_unlocked(tier(tool_id)):
 			continue
 		var required: String = str(info.get("requires", ""))
 		if required != "" and not required in owned:

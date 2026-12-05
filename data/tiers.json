@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "notes": "Solo design: each tier automates one step of dig -> haul -> wash -> collect. No hired helpers. Requirements are CUMULATIVE (lifetime totals), and a tier unlocks automatically once all three gates are met.",
+  "milestones": {
+    "show_color": { "description": "Pan out a good showing of gold", "min_grams": 0.1 },
+    "strike_rich_pocket": { "description": "Dig into a rich pocket of gold", "min_richness": 0.6 },
+    "long_tom_100_loads": { "description": "Run 100 loads through a long tom" }
+  },
+  "tiers": [
+    {
+      "id": 1,
+      "name": "Tent Camp",
+      "year": 1848,
+      "description": "Everything is done by hand. Prices are brutal and the nearest town is a few tents.",
+      "automates": "nothing",
+      "tradeoff": "Low yield, but you can work anywhere.",
+      "price_multiplier": 2.5,
+      "requirements": {
+        "lifetime_gold_sold": 0,
+        "town_fund": 0,
+        "milestone": null
+      },
+      "fund_project": null,
+      "buildings": ["tent_store", "assay_tent"],
+      "unlocks": {
+        "tools": ["tin_pan", "shovel", "dry_wash_blanket"],
+        "features": ["scouting", "prospecting_samples", "panning", "digging"]
+      }
+    },
+    {
+      "id": 2,
+      "name": "Boomtown",
+      "year": 1849,
+      "description": "Word has spread and a real store opens. The rocker washes more dirt per hour than a pan ever could.",
+      "automates": "wash",
+      "tradeoff": "Wash far more dirt, but you must work near water.",
+      "price_multiplier": 1.75,
+      "requirements": {
+        "lifetime_gold_sold": 500,
+        "town_fund": 100,
+        "milestone": "show_color"
+      },
+      "fund_project": {
+        "name": "Boardwalk and General Store",
+        "description": "Chip in to build a proper store so supplies stop arriving at tent-camp prices."
+      },
+      "buildings": ["general_store", "assay_office"],
+      "unlocks": {
+        "tools": ["steel_pan", "pickaxe", "rocker", "water_bucket", "mule"],
+        "features": ["rocker_minigame", "mule_hauling"]
+      }
+    },
+    {
+      "id": 3,
+      "name": "Settlement",
+      "year": 1850,
+      "description": "A ditch brings the water to you. A long tom does the washing while you shovel.",
+      "automates": "water_delivery",
+      "tradeoff": "Great yield, but your ditch ties you to one claim.",
+      "price_multiplier": 1.25,
+      "requirements": {
+        "lifetime_gold_sold": 3000,
+        "town_fund": 700,
+        "milestone": "strike_rich_pocket"
+      },
+      "fund_project": {
+        "name": "Town Bank",
+        "description": "A bank means safe storage and credit for bigger equipment."
+      },
+      "buildings": ["bank", "blacksmith"],
+      "unlocks": {
+        "tools": ["fine_mesh_pan", "ditch_and_flume", "long_tom", "coyote_hole_kit", "blasting_powder"],
+        "features": ["ditch_building", "claim_tied_equipment", "coyote_hole_digging"]
+      }
+    },
+    {
+      "id": 4,
+      "name": "Prospector's Claim",
+      "year": 1852,
+      "description": "A water wheel runs your rig while you dig. Quicksilver catches the fine gold, at a price to your health.",
+      "automates": "processing",
+      "tradeoff": "Massive yield, but it needs capital, upkeep and a steady water supply.",
+      "price_multiplier": 1.0,
+      "requirements": {
+        "lifetime_gold_sold": 12000,
+        "town_fund": 3200,
+        "milestone": "long_tom_100_loads"
+      },
+      "fund_project": {
+        "name": "Ditch Company",
+        "description": "Invest in a shared water supply so your wheel never runs dry."
+      },
+      "buildings": ["claims_office", "machine_shop"],
+      "unlocks": {
+        "tools": ["water_wheel", "sluice_line", "quicksilver_kit", "arrastra"],
+        "features": ["automated_processing", "mercury_amalgamation", "ore_grinding"]
+      }
+    }
+  ],
+  "stretch_goals": {
+    "description": "Not enabled by default. Hydraulic mining is 1850s, so it is optional late-game content.",
+    "tools": ["hydraulic_monitor"]
+  }
+}

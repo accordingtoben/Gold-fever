@@ -2,6 +2,7 @@
 	"tin_pan": {
 		"name": "Tin pan",
 		"kind": "pan",
+		"tier": 1,
 		"price": 0,
 		"description": "A dented starter pan.",
 		"stats": {}
@@ -9,6 +10,7 @@
 	"steel_pan": {
 		"name": "Steel pan",
 		"kind": "pan",
+		"tier": 2,
 		"price": 60,
 		"requires": "tin_pan",
 		"replaces": "tin_pan",
@@ -18,6 +20,7 @@
 	"riffled_pan": {
 		"name": "Riffled pan",
 		"kind": "pan",
+		"tier": 3,
 		"price": 150,
 		"requires": "steel_pan",
 		"replaces": "steel_pan",
@@ -27,6 +30,7 @@
 	"shovel": {
 		"name": "Shovel",
 		"kind": "shovel",
+		"tier": 1,
 		"price": 0,
 		"description": "A plain iron shovel.",
 		"stats": {}
@@ -34,6 +38,7 @@
 	"steel_shovel": {
 		"name": "Steel shovel",
 		"kind": "shovel",
+		"tier": 2,
 		"price": 80,
 		"requires": "shovel",
 		"replaces": "shovel",
@@ -43,6 +48,7 @@
 	"hand_lens": {
 		"name": "Hand lens",
 		"kind": "lens",
+		"tier": 1,
 		"price": 50,
 		"description": "Spot fine colour in a soil sample: readings are much more accurate.",
 		"stats": { "sample_noise_multiplier": 0.4 }
@@ -50,6 +56,7 @@
 	"fine_mesh_classifier": {
 		"name": "Fine-mesh classifier",
 		"kind": "classifier",
+		"tier": 1,
 		"price": 70,
 		"description": "A bigger screen: classify 2 more buckets into each pan.",
 		"stats": { "classify_buckets_bonus": 2 }
@@ -57,6 +64,7 @@
 	"tent": {
 		"name": "Tent",
 		"kind": "tent",
+		"tier": 1,
 		"price": 35,
 		"description": "Pitch it anywhere (T) and sleep out in the field (E) instead of walking back to town.",
 		"stats": {}
@@ -64,6 +72,7 @@
 	"sluice_box": {
 		"name": "Sluice box",
 		"kind": "sluice",
+		"tier": 2,
 		"price": 120,
 		"description": "Set it in the river (B) and run your pan loads through it (E): they wash down into one concentrate pan that's quick to pan out.",
 		"stats": {}
@@ -71,6 +80,7 @@
 	"extra_buckets": {
 		"name": "Extra buckets",
 		"kind": "buckets",
+		"tier": 1,
 		"price": 40,
 		"description": "Carry 3 more buckets of paydirt.",
 		"stats": { "paydirt_capacity_bonus": 3 }
@@ -78,6 +88,7 @@
 	"wheelbarrow": {
 		"name": "Wheelbarrow",
 		"kind": "barrow",
+		"tier": 2,
 		"price": 120,
 		"requires": "extra_buckets",
 		"description": "Carry 5 more buckets of paydirt.",

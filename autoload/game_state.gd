@@ -57,6 +57,7 @@ func new_game() -> void:
 	gold_price = float(economy["gold_price_start"])
 	time_of_day = float(_time["day_start_hour"])
 	Inventory.new_game(data)
+	TownTier.new_game()
 	_announce_all()
 	EventBus.new_game_started.emit()
 

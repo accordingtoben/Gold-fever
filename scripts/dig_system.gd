@@ -94,6 +94,9 @@ func _finish_dig() -> void:
 	_map.mark_dug(_dig_cell)
 	_next_dig_msec = Time.get_ticks_msec() + _cooldown_msec
 	EventBus.dug.emit(_dig_cell)
+	# Town tier milestone (threshold in data/tiers.json).
+	if richness >= float(TownTier.get_milestone("strike_rich_pocket").get("min_richness", INF)):
+		TownTier.complete_milestone("strike_rich_pocket")
 
 
 func _cancel_dig() -> void:

@@ -66,6 +66,9 @@ func _on_minigame_finished(recovered_fraction: float) -> void:
 	_active = null
 	EventBus.panned.emit(grams, recovered_fraction)
 	EventBus.modal_closed.emit()
+	# Town tier milestone (threshold in data/tiers.json).
+	if grams >= float(TownTier.get_milestone("show_color").get("min_grams", INF)):
+		TownTier.complete_milestone("show_color")
 
 
 ## panning.json numbers adjusted by the owned pan's stats.

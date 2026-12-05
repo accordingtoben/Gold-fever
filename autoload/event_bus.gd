@@ -139,6 +139,12 @@ signal sluice_ran(loads: int)
 ## Number of concentrate pans carried changed.
 signal concentrates_changed(count: int)
 
+## Town tiers (TownTier forwards these): the town grew to a new tier, the
+## Town Fund total changed, or a gameplay milestone was reached.
+signal tier_changed(new_tier: int, tier_name: String)
+signal town_fund_changed(total: int)
+signal milestone_completed(milestone_id: String)
+
 ## The player moved or turned (sent every few pixels, not every frame).
 signal player_moved(world_position: Vector2, facing: Vector2)
 

@@ -20,6 +20,7 @@ config/icon="res://icon.svg"
 EventBus="*uid://cwnyxm2ykihbf"
 Inventory="*uid://dp3ybxd81810e"
 GameState="*uid://4bbsgox844qr"
+TownTier="*res://autoload/town_tier.gd"
 SaveGame="*uid://cmqweg3ett1g3"
 
 [display]
