@@ -12,6 +12,7 @@
 [ext_resource type="Script" uid="uid://cn62o87q682yf" path="res://scripts/day_night.gd" id="10_choun"]
 [ext_resource type="Script" uid="uid://cbjc3bvvmpcgj" path="res://scripts/tutorial.gd" id="11_ya4ey"]
 [ext_resource type="Script" uid="uid://c7ki0atmgfg7t" path="res://scripts/audio_manager.gd" id="12_eb6dy"]
+[ext_resource type="Script" uid="uid://dsyiixcm3q2k6" path="res://scripts/pause_menu.gd" id="13_trceg"]
 
 [node name="Main" type="Node2D" unique_id=1732344502]
 
@@ -49,3 +50,6 @@ script = ExtResource("11_ya4ey")
 
 [node name="AudioManager" type="Node" parent="." unique_id=659024042]
 script = ExtResource("12_eb6dy")
+
+[node name="PauseMenu" type="CanvasLayer" parent="." unique_id=2117439290]
+script = ExtResource("13_trceg")

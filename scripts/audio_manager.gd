@@ -39,6 +39,7 @@ func _ready() -> void:
 		_voices.append(player)
 
 	_connect_events(data["events"])
+	EventBus.mute_toggle_requested.connect(_toggle_mute)
 	_start_ambience(folder, data["ambience"])
 
 
@@ -54,9 +55,13 @@ func _exit_tree() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("mute"):
-		var muted: bool = not AudioServer.is_bus_mute(0)
-		AudioServer.set_bus_mute(0, muted)
-		EventBus.message.emit("Sound off." if muted else "Sound on.")
+		_toggle_mute()
+
+
+func _toggle_mute() -> void:
+	var muted: bool = not AudioServer.is_bus_mute(0)
+	AudioServer.set_bus_mute(0, muted)
+	EventBus.message.emit("Sound off." if muted else "Sound on.")
 
 
 ## Plays a named sound on the next free voice (or the oldest one).

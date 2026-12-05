@@ -90,4 +90,7 @@ signal rested
 ## A tool or upgrade was bought at the general store.
 signal tool_bought(tool_id: String)
 
+## Mute / unmute all sound (the Esc menu's Sound button).
+signal mute_toggle_requested
+
 @warning_ignore_restore("unused_signal")
