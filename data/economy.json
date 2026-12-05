@@ -1,0 +1,10 @@
+{
+	"gold_price_start": 12.0,
+	"gold_price_mean": 12.0,
+	"gold_price_min": 6.0,
+	"gold_price_max": 24.0,
+	"daily_volatility": 0.08,
+	"mean_reversion": 0.2,
+	"assay_fee_percent": 5.0,
+	"lodging_cost": 2
+}

@@ -1,31 +1,42 @@
 extends Node
 ## Run-wide state that isn't carried by the player: money, the day count,
-## and stamina. Owns starting a new game, which also resets Inventory.
-## Must be listed AFTER Inventory in the Autoload list.
+## stamina, and the gold price. Owns starting a new game, which also resets
+## Inventory. Must be listed AFTER Inventory in the Autoload list.
 
 const NEW_GAME_PATH: String = "res://data/new_game.json"
+const ECONOMY_PATH: String = "res://data/economy.json"
 
 var money: int = 0
 var day: int = 1
 var stamina: float = 0.0
 var stamina_max: float = 0.0
+## Dollars paid per gram at the assay office (before the fee). Drifts daily.
+var gold_price: float = 0.0
+## Contents of data/economy.json, for other systems (assay fee, lodging).
+var economy: Dictionary = {}
+
+var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
+	_rng.randomize()
 	# Until save/load (step 9) exists, every launch is a new game.
 	new_game()
 
 
 func new_game() -> void:
 	var data: Dictionary = DataLoader.load_json(NEW_GAME_PATH)
+	economy = DataLoader.load_json(ECONOMY_PATH)
 	money = int(data["starting_money"])
 	day = int(data["starting_day"])
 	stamina_max = float(data["stamina_max"])
 	stamina = stamina_max
+	gold_price = float(economy["gold_price_start"])
 	Inventory.new_game(data)
 	EventBus.money_changed.emit(money)
 	EventBus.day_changed.emit(day)
 	EventBus.stamina_changed.emit(stamina, stamina_max)
+	EventBus.gold_price_changed.emit(gold_price)
 	EventBus.new_game_started.emit()
 
 
@@ -65,8 +76,21 @@ func restore_stamina() -> void:
 
 # --- Time ---
 
-## A new day: stamina is fully restored (a night's sleep).
+## A new day: stamina is fully restored (a night's sleep) and the gold
+## price moves.
 func advance_day() -> void:
 	day += 1
 	EventBus.day_changed.emit(day)
 	restore_stamina()
+	_drift_gold_price()
+
+
+# --- Gold price ---
+
+## Random daily move, gently pulled back toward the long-run mean.
+func _drift_gold_price() -> void:
+	var mean: float = float(economy["gold_price_mean"])
+	gold_price *= 1.0 + _rng.randfn(0.0, float(economy["daily_volatility"]))
+	gold_price += float(economy["mean_reversion"]) * (mean - gold_price)
+	gold_price = clampf(gold_price, float(economy["gold_price_min"]), float(economy["gold_price_max"]))
+	EventBus.gold_price_changed.emit(gold_price)

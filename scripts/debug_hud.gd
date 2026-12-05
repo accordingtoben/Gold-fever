@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## Temporary on-screen readout of GameState/Inventory, updated only through
 ## EventBus signals, plus debug keys to poke the autoloads:
-##   F1 = +1 g gold   F2 = sell 1 g for $10   F3 = next day (restores stamina)
+##   F1 = +1 g gold   F2 = +$50   F3 = next day (restores stamina, moves price)
 ##   F4 = new game    F6 = deposit overlay (DepositGrid)
 ## Replace with the real HUD later.
 
@@ -15,6 +15,7 @@ var _stamina: float = 0.0
 var _stamina_max: float = 0.0
 var _buckets: int = 0
 var _bucket_capacity: int = 0
+var _gold_price: float = 0.0
 var _message: String = ""
 
 var _label: Label
@@ -43,6 +44,7 @@ func _ready() -> void:
 	_tools = Inventory.get_tools()
 	_buckets = Inventory.get_paydirt_count()
 	_bucket_capacity = Inventory.paydirt_capacity
+	_gold_price = GameState.gold_price
 
 	EventBus.money_changed.connect(_on_money_changed)
 	EventBus.day_changed.connect(_on_day_changed)
@@ -54,6 +56,8 @@ func _ready() -> void:
 	EventBus.dig_failed.connect(_show_message)
 	EventBus.pan_failed.connect(_show_message)
 	EventBus.panned.connect(_on_panned)
+	EventBus.message.connect(_show_message)
+	EventBus.gold_price_changed.connect(_on_gold_price_changed)
 	_refresh()
 
 
@@ -89,6 +93,11 @@ func _on_paydirt_changed(buckets: int, capacity: int) -> void:
 	_refresh()
 
 
+func _on_gold_price_changed(price: float) -> void:
+	_gold_price = price
+	_refresh()
+
+
 func _on_dug(_cell: Vector2i) -> void:
 	_show_message("You fill a bucket with paydirt.")
 
@@ -116,9 +125,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_F1:
 			Inventory.add_gold(1.0)
 		KEY_F2:
-			# Debug-only test price; the real one will come from data/ in step 7.
-			if Inventory.remove_gold(1.0):
-				GameState.add_money(10)
+			GameState.add_money(50)
 		KEY_F3:
 			GameState.advance_day()
 		KEY_F4:
@@ -127,13 +134,20 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _refresh() -> void:
 	var lines: PackedStringArray = [
-		"Day %d   $%d   Gold %.2f g" % [_day, _money, _gold],
+		"Day %d   $%d   Gold %.2f g   Gold price $%.2f/g" % [_day, _money, _gold, _gold_price],
 		"Stamina %d/%d   Paydirt %d/%d buckets" % [
 			roundi(_stamina), roundi(_stamina_max), _buckets, _bucket_capacity
 		],
-		"Tools: %s" % ", ".join(PackedStringArray(_tools)),
-		"[Space/E dig  Q pan (at water)  F1 +gold  F2 sell  F3 next day  F4 new game  F6 deposits]",
+		"Tools: %s" % ", ".join(_tool_names()),
+		"[Space dig  Q pan (at water)  E use building  |  debug: F1 +1g  F2 +$50  F3 next day  F4 new game  F6 deposits]",
 	]
 	if _message != "":
 		lines.append(_message)
 	_label.text = "\n".join(lines)
+
+
+func _tool_names() -> PackedStringArray:
+	var names := PackedStringArray()
+	for tool_id: String in _tools:
+		names.append(ToolCatalog.display_name(tool_id))
+	return names

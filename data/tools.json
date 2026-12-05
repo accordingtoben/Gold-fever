@@ -1,0 +1,58 @@
+{
+	"tin_pan": {
+		"name": "Tin pan",
+		"kind": "pan",
+		"price": 0,
+		"description": "A dented starter pan.",
+		"stats": {}
+	},
+	"steel_pan": {
+		"name": "Steel pan",
+		"kind": "pan",
+		"price": 60,
+		"requires": "tin_pan",
+		"replaces": "tin_pan",
+		"description": "Deeper and steadier: the safe line sits higher and less gold spills.",
+		"stats": { "safe_line_bonus": 0.06, "spill_loss_multiplier": 0.7 }
+	},
+	"riffled_pan": {
+		"name": "Riffled pan",
+		"kind": "pan",
+		"price": 150,
+		"requires": "steel_pan",
+		"replaces": "steel_pan",
+		"description": "Ridges trap fine gold: far less floats away, and spills are smaller still.",
+		"stats": { "safe_line_bonus": 0.1, "spill_loss_multiplier": 0.5, "ambient_loss_multiplier": 0.4 }
+	},
+	"shovel": {
+		"name": "Shovel",
+		"kind": "shovel",
+		"price": 0,
+		"description": "A plain iron shovel.",
+		"stats": {}
+	},
+	"steel_shovel": {
+		"name": "Steel shovel",
+		"kind": "shovel",
+		"price": 80,
+		"requires": "shovel",
+		"replaces": "shovel",
+		"description": "Bites deeper for less effort: digging costs 30% less stamina.",
+		"stats": { "stamina_cost_multiplier": 0.7 }
+	},
+	"extra_buckets": {
+		"name": "Extra buckets",
+		"kind": "buckets",
+		"price": 40,
+		"description": "Carry 3 more buckets of paydirt.",
+		"stats": { "paydirt_capacity_bonus": 3 }
+	},
+	"wheelbarrow": {
+		"name": "Wheelbarrow",
+		"kind": "barrow",
+		"price": 120,
+		"requires": "extra_buckets",
+		"description": "Carry 5 more buckets of paydirt.",
+		"stats": { "paydirt_capacity_bonus": 5 }
+	}
+}

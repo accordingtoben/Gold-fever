@@ -1,5 +1,5 @@
 {
-	"required_tool": "tin_pan",
+	"required_tool_kind": "pan",
 	"tilt_speed": 1.2,
 	"level_speed": 1.6,
 	"wash_rate": 0.35,

@@ -39,8 +39,18 @@ signal panned(grams: float, fraction: float)
 ## A pan was refused; `reason` is player-facing text.
 signal pan_failed(reason: String)
 
-## A minigame took over input (player should stop moving), and gave it back.
-signal minigame_started
-signal minigame_ended
+## A minigame or shop window took over input (player should stop moving,
+## no digging), and gave it back.
+signal modal_opened
+signal modal_closed
+
+## Dollars per gram at the assay office changed (new day / new game).
+signal gold_price_changed(price: float)
+
+## The player pressed interact (E) while standing at `world_position`.
+signal interact_requested(world_position: Vector2)
+
+## General player-facing message for the HUD to show briefly.
+signal message(text: String)
 
 @warning_ignore_restore("unused_signal")

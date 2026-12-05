@@ -4,7 +4,9 @@ extends Node
 ## Every change is announced on EventBus.
 
 var gold_grams: float = 0.0
+## Base capacity plus every owned tool's "paydirt_capacity_bonus".
 var paydirt_capacity: int = 0
+var _base_paydirt_capacity: int = 0
 var _tools: Array[String] = []
 ## Hidden gold content (grams) of each carried bucket of paydirt.
 var _paydirt: PackedFloat32Array = PackedFloat32Array()
@@ -13,13 +15,20 @@ var _paydirt: PackedFloat32Array = PackedFloat32Array()
 ## Called by GameState.new_game() with the contents of data/new_game.json.
 func new_game(data: Dictionary) -> void:
 	gold_grams = float(data["starting_gold_grams"])
-	paydirt_capacity = int(data["paydirt_capacity"])
+	_base_paydirt_capacity = int(data["paydirt_capacity"])
 	_paydirt.clear()
 	_tools.clear()
 	for tool_id: Variant in data["starting_tools"]:
 		_tools.append(str(tool_id))
 	EventBus.gold_changed.emit(gold_grams)
 	EventBus.tools_changed.emit(get_tools())
+	_update_capacity()
+
+
+## Recomputes bucket capacity from tools and announces it.
+func _update_capacity() -> void:
+	paydirt_capacity = _base_paydirt_capacity \
+		+ roundi(ToolCatalog.bonus(_tools, "paydirt_capacity_bonus"))
 	EventBus.paydirt_changed.emit(get_paydirt_count(), paydirt_capacity)
 
 
@@ -82,6 +91,7 @@ func add_tool(tool_id: String) -> void:
 		return
 	_tools.append(tool_id)
 	EventBus.tools_changed.emit(get_tools())
+	_update_capacity()
 
 
 func remove_tool(tool_id: String) -> void:
@@ -89,6 +99,7 @@ func remove_tool(tool_id: String) -> void:
 		return
 	_tools.erase(tool_id)
 	EventBus.tools_changed.emit(get_tools())
+	_update_capacity()
 
 
 ## A copy, so callers can't modify the inventory without the signal firing.

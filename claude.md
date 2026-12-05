@@ -58,7 +58,7 @@ Players start with minimal gear (tin pan, shovel) and upgrade over time.
 
 \- \[x] 6. Panning minigame
 
-\- \[ ] 7. Town: sell gold, buy upgrades
+\- \[x] 7. Town: sell gold, buy upgrades
 
 \- \[ ] 8. Clues and prospecting
 

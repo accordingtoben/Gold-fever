@@ -1,7 +1,8 @@
 extends CharacterBody2D
 ## Top-down player: 8-direction movement with acceleration/friction,
 ## and a smoothed follow camera (child node "Camera2D").
-## Sends dig/pan requests on EventBus; stands still while a minigame runs.
+## Sends dig/pan/interact requests on EventBus; stands still while a
+## minigame or shop window is open.
 ## Tuning values are loaded from res://data/player.json.
 
 const DATA_PATH: String = "res://data/player.json"
@@ -13,7 +14,7 @@ var friction: float = 0.0
 ## Last non-zero direction moved; later steps use this for dig/pan targeting.
 var facing: Vector2 = Vector2.DOWN
 
-## True while a minigame has taken over input.
+## True while a minigame or shop window has taken over input.
 var _busy: bool = false
 
 @onready var camera: Camera2D = $Camera2D
@@ -22,8 +23,8 @@ var _busy: bool = false
 func _ready() -> void:
 	_ensure_input_actions()
 	EventBus.player_spawn_requested.connect(_on_spawn_requested)
-	EventBus.minigame_started.connect(func() -> void: _busy = true)
-	EventBus.minigame_ended.connect(func() -> void: _busy = false)
+	EventBus.modal_opened.connect(func() -> void: _busy = true)
+	EventBus.modal_closed.connect(func() -> void: _busy = false)
 	var data: Dictionary = DataLoader.load_json(DATA_PATH)
 	move_speed = float(data["move_speed"])
 	acceleration = float(data["acceleration"])
@@ -58,6 +59,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		EventBus.dig_requested.emit(global_position)
 	elif event.is_action_pressed("pan"):
 		EventBus.pan_requested.emit(global_position)
+	elif event.is_action_pressed("interact"):
+		EventBus.interact_requested.emit(global_position)
 
 
 ## Moves to the spawn point, keeps the camera inside the map, and snaps the
@@ -74,16 +77,18 @@ func _on_spawn_requested(world_position: Vector2, world_bounds: Rect2) -> void:
 
 ## Registers default keys for any action not already defined in
 ## Project Settings > Input Map (rebinding there takes precedence):
-## WASD/arrows move, Space/E dig, Q pan, Space tilts the pan in the minigame.
+## WASD/arrows move, Space dig, Q pan, E interact (shops), Space tilts the
+## pan in the minigame.
 func _ensure_input_actions() -> void:
 	var bindings: Dictionary = {
 		"move_left": [KEY_A, KEY_LEFT],
 		"move_right": [KEY_D, KEY_RIGHT],
 		"move_up": [KEY_W, KEY_UP],
 		"move_down": [KEY_S, KEY_DOWN],
-		"dig": [KEY_SPACE, KEY_E],
+		"dig": [KEY_SPACE],
 		"pan": [KEY_Q],
 		"pan_tilt": [KEY_SPACE],
+		"interact": [KEY_E],
 	}
 	for action: String in bindings:
 		if InputMap.has_action(action):

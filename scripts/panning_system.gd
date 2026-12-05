@@ -1,9 +1,10 @@
 extends CanvasLayer
 ## Handles panning. When the player asks to pan (EventBus.pan_requested),
-## checks the rules (tin pan, paydirt, standing at the water's edge), takes
+## checks the rules (a pan, paydirt, standing at the water's edge), takes
 ## one bucket of paydirt, and runs the PanningMinigame on screen. The share
 ## of the bucket's hidden gold that survives the minigame goes to Inventory.
-## Rules and numbers live in res://data/panning.json.
+## Rules and base numbers live in res://data/panning.json; a better pan
+## (data/tools.json) raises the safe line and cuts gold losses.
 
 const DATA_PATH: String = "res://data/panning.json"
 const NEIGHBOURS: Array[Vector2i] = [
@@ -13,7 +14,7 @@ const NEIGHBOURS: Array[Vector2i] = [
 ]
 
 var _data: Dictionary = {}
-var _required_tool: String = ""
+var _required_kind: String = ""
 var _map: WorldMap
 var _active: PanningMinigame
 var _bucket_grams: float = 0.0
@@ -22,7 +23,7 @@ var _bucket_grams: float = 0.0
 func _ready() -> void:
 	layer = 10 # draw above the HUD
 	_data = DataLoader.load_json(DATA_PATH)
-	_required_tool = str(_data["required_tool"])
+	_required_kind = str(_data["required_tool_kind"])
 	EventBus.map_generated.connect(func(map: WorldMap) -> void: _map = map)
 	EventBus.pan_requested.connect(_on_pan_requested)
 
@@ -30,8 +31,9 @@ func _ready() -> void:
 func _on_pan_requested(world_position: Vector2) -> void:
 	if _map == null or _active != null:
 		return
-	if not Inventory.has_tool(_required_tool):
-		EventBus.pan_failed.emit("You need a %s to pan." % _required_tool.replace("_", " "))
+	var tools: Array[String] = Inventory.get_tools()
+	if not ToolCatalog.has_kind(tools, _required_kind):
+		EventBus.pan_failed.emit("You need a %s to pan." % _required_kind)
 		return
 	if Inventory.get_paydirt_count() == 0:
 		EventBus.pan_failed.emit("No paydirt to pan. Dig some first (Space).")
@@ -42,10 +44,10 @@ func _on_pan_requested(world_position: Vector2) -> void:
 
 	_bucket_grams = Inventory.take_paydirt()
 	_active = PanningMinigame.new()
-	_active.setup(_data, _bucket_grams)
+	_active.setup(_with_tool_stats(tools), _bucket_grams)
 	_active.finished.connect(_on_minigame_finished)
 	add_child(_active)
-	EventBus.minigame_started.emit()
+	EventBus.modal_opened.emit()
 
 
 func _on_minigame_finished(recovered_fraction: float) -> void:
@@ -54,7 +56,16 @@ func _on_minigame_finished(recovered_fraction: float) -> void:
 	_active.queue_free()
 	_active = null
 	EventBus.panned.emit(grams, recovered_fraction)
-	EventBus.minigame_ended.emit()
+	EventBus.modal_closed.emit()
+
+
+## panning.json numbers adjusted by the owned pan's stats.
+func _with_tool_stats(tools: Array[String]) -> Dictionary:
+	var d: Dictionary = _data.duplicate()
+	d["safe_line_base"] = float(d["safe_line_base"]) + ToolCatalog.bonus(tools, "safe_line_bonus")
+	d["spill_loss_per_second"] = float(d["spill_loss_per_second"]) * ToolCatalog.multiplier(tools, "spill_loss_multiplier")
+	d["ambient_loss_per_second"] = float(d["ambient_loss_per_second"]) * ToolCatalog.multiplier(tools, "ambient_loss_multiplier")
+	return d
 
 
 ## True if the cell or any of its 8 neighbours is water.

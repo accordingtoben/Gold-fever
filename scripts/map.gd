@@ -1,25 +1,43 @@
 class_name WorldMap
 extends TileMapLayer
 ## Generates the overworld: grass with a meandering river running north to
-## south, edged by sandy banks. Water blocks movement; the map edge is walled.
+## south, edged by sandy banks, and a small town on the west edge with an
+## assay office and a general store. Water and buildings block movement;
+## the map edge is walled. The player starts in town.
 ## The tileset and its placeholder art are built in code, so no editor setup
 ## is needed beyond attaching this script to a TileMapLayer.
 ## Settings are loaded from res://data/map.json ("seed": 0 = random each run).
 
-enum Terrain { GRASS, BANK, WATER }
+enum Terrain { GRASS, BANK, WATER, TOWN, ASSAY, STORE }
 
 const DATA_PATH: String = "res://data/map.json"
 const SOURCE_ID: int = 0
-## Atlas column for each tile. The first three match Terrain; DUG_TILE is
+## Atlas column for each tile. The first six match Terrain; DUG_TILE is
 ## visual only (a dug cell keeps its terrain type).
 const TILE_COLORS: Array[Color] = [
 	Color("#5b8c3a"), # GRASS
 	Color("#d8c48a"), # BANK
 	Color("#3a6ea5"), # WATER
+	Color("#9c8461"), # TOWN (packed dirt)
+	Color("#b8892e"), # ASSAY office
+	Color("#8e3b2f"), # STORE
 	Color("#6b4a2b"), # DUG hole
 ]
-const DUG_TILE: int = 3
+const DUG_TILE: int = 6
+const BLOCKING: Array[int] = [Terrain.WATER, Terrain.ASSAY, Terrain.STORE]
 const WALL_THICKNESS: float = 64.0
+
+## Town layout, in cells. The town is a TOWN_SIZE square starting TOWN_X
+## cells from the west edge, centred vertically; buildings are 2x2 blocks at
+## these offsets inside it, and the player spawns at TOWN_SPAWN.
+const TOWN_X: int = 1
+const TOWN_SIZE: int = 7
+const BUILDINGS: Dictionary = {
+	"assay": { "terrain": Terrain.ASSAY, "offset": Vector2i(1, 0), "label": "ASSAY OFFICE" },
+	"store": { "terrain": Terrain.STORE, "offset": Vector2i(4, 0), "label": "GENERAL STORE" },
+}
+const TOWN_SPAWN: Vector2i = Vector2i(3, 3)
+const LABEL_FONT_SIZE: int = 8
 
 var width: int = 0
 var height: int = 0
@@ -48,7 +66,9 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	tile_set = _build_tileset(rng)
 	_generate_terrain(data, rng)
+	_place_town()
 	_paint()
+	_add_building_labels()
 	_build_edge_walls()
 	# Deferred so listeners (deposits, player) have connected to EventBus;
 	# their _ready runs after ours.
@@ -76,6 +96,23 @@ func is_water(cell: Vector2i) -> bool:
 	return get_terrain(cell) == Terrain.WATER
 
 
+## Only open ground (grass and riverbank) can be dug; not town or water.
+func is_diggable(cell: Vector2i) -> bool:
+	var t: int = get_terrain(cell)
+	return t == Terrain.GRASS or t == Terrain.BANK
+
+
+## Id of a building ("assay", "store") on or next to `cell`, or "" if none.
+func get_building_near(cell: Vector2i) -> String:
+	for dy: int in range(-1, 2):
+		for dx: int in range(-1, 2):
+			var t: int = get_terrain(cell + Vector2i(dx, dy))
+			for id: String in BUILDINGS:
+				if BUILDINGS[id]["terrain"] == t:
+					return id
+	return ""
+
+
 func world_to_cell(world_pos: Vector2) -> Vector2i:
 	return local_to_map(to_local(world_pos))
 
@@ -90,7 +127,7 @@ func get_world_rect() -> Rect2:
 
 ## Shows a dug hole at `cell`. Terrain (and walkability) is unchanged.
 func mark_dug(cell: Vector2i) -> void:
-	if is_in_bounds(cell) and not is_water(cell):
+	if is_diggable(cell):
 		set_cell(cell, SOURCE_ID, Vector2i(DUG_TILE, 0))
 
 
@@ -126,6 +163,47 @@ func _generate_terrain(data: Dictionary, rng: RandomNumberGenerator) -> void:
 			_terrain[y * width + x] = terrain
 
 
+## Clears a square of town ground on the west edge and puts the buildings
+## in it. Overwrites whatever was there (with default settings the river is
+## far to the east).
+func _place_town() -> void:
+	var origin: Vector2i = _town_origin()
+	for y: int in TOWN_SIZE:
+		for x: int in TOWN_SIZE:
+			_set_terrain(origin + Vector2i(x, y), Terrain.TOWN)
+	for id: String in BUILDINGS:
+		var top_left: Vector2i = origin + (BUILDINGS[id]["offset"] as Vector2i)
+		for y: int in 2:
+			for x: int in 2:
+				_set_terrain(top_left + Vector2i(x, y), BUILDINGS[id]["terrain"])
+
+
+## A name sign above each building.
+func _add_building_labels() -> void:
+	var origin: Vector2i = _town_origin()
+	for id: String in BUILDINGS:
+		var top_left: Vector2i = origin + (BUILDINGS[id]["offset"] as Vector2i)
+		var label := Label.new()
+		label.text = str(BUILDINGS[id]["label"])
+		label.add_theme_font_size_override("font_size", LABEL_FONT_SIZE)
+		label.add_theme_color_override("font_outline_color", Color.BLACK)
+		label.add_theme_constant_override("outline_size", 3)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.size = Vector2(tile_px * 4, LABEL_FONT_SIZE + 4)
+		# Centred over the 2x2 building, just above its top edge.
+		label.position = map_to_local(top_left) + Vector2(tile_px * 0.5 - label.size.x / 2.0, -tile_px * 0.5 - label.size.y)
+		add_child(label)
+
+
+func _town_origin() -> Vector2i:
+	return Vector2i(TOWN_X, int(height / 2.0) - int(TOWN_SIZE / 2.0))
+
+
+func _set_terrain(cell: Vector2i, terrain: int) -> void:
+	if is_in_bounds(cell):
+		_terrain[cell.y * width + cell.x] = terrain
+
+
 func _paint() -> void:
 	clear()
 	for y: int in height:
@@ -134,8 +212,8 @@ func _paint() -> void:
 			set_cell(Vector2i(x, y), SOURCE_ID, Vector2i(terrain, 0))
 
 
-## One row of tiles, one per Terrain value, with speckled placeholder art.
-## Water tiles get a full-cell collision polygon.
+## One row of tiles, one per Terrain value plus the dug hole, with speckled
+## placeholder art. Water and building tiles get a full-cell collision polygon.
 func _build_tileset(rng: RandomNumberGenerator) -> TileSet:
 	var count: int = TILE_COLORS.size()
 	var image := Image.create(tile_px * count, tile_px, false, Image.FORMAT_RGBA8)
@@ -163,7 +241,7 @@ func _build_tileset(rng: RandomNumberGenerator) -> TileSet:
 	])
 	for i: int in count:
 		atlas.create_tile(Vector2i(i, 0))
-		if i == Terrain.WATER:
+		if i in BLOCKING:
 			var tile_data: TileData = atlas.get_tile_data(Vector2i(i, 0), 0)
 			tile_data.add_collision_polygon(0)
 			tile_data.set_collision_polygon_points(0, 0, square)
@@ -192,17 +270,8 @@ func _build_edge_walls() -> void:
 		body.add_child(col)
 
 
-## Asks for the player to spawn on dry land a few cells west of the river,
-## mid-map, with the camera limited to the map.
+## Asks for the player to spawn in the middle of town, with the camera
+## limited to the map.
 func _request_player_spawn() -> void:
-	var row: int = int(height / 2.0)
-	var spawn: Vector2i = Vector2i(1, row)
-	for x: int in width:
-		if is_water(Vector2i(x, row)):
-			# Step back past the bank onto grass; fall back to east side.
-			spawn = Vector2i(x - 4, row)
-			if spawn.x < 1:
-				spawn = Vector2i(mini(x + 10, width - 2), row)
-			break
-
+	var spawn: Vector2i = _town_origin() + TOWN_SPAWN
 	EventBus.player_spawn_requested.emit(cell_to_world(spawn), get_world_rect())
