@@ -48,6 +48,7 @@ func _on_pan_requested(world_position: Vector2) -> void:
 	_active.finished.connect(_on_minigame_finished)
 	add_child(_active)
 	EventBus.modal_opened.emit()
+	EventBus.pan_started.emit()
 
 
 func _on_minigame_finished(recovered_fraction: float) -> void:

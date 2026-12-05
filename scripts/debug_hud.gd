@@ -168,7 +168,7 @@ func _refresh() -> void:
 			roundi(_stamina), roundi(_stamina_max), _buckets, _bucket_capacity
 		],
 		"Tools: %s" % ", ".join(_tool_names()),
-		"[Space dig  R sample  Q pan (at water)  E use building  |  debug: F1 +1g  F2 +$50  F3 next day  F4 new game  F6 deposits  F7 +2h  F9 save  F10 load]",
+		"[Space dig  R sample  Q pan (at water)  E use building  M mute  |  debug: F1 +1g  F2 +$50  F3 next day  F4 new game  F6 deposits  F7 +2h  F9 save  F10 load]",
 	]
 	if _message != "":
 		lines.append(_message)

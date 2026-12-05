@@ -148,6 +148,7 @@ func _buy(tool_id: String) -> void:
 	if replaces != "":
 		Inventory.remove_tool(replaces)
 	Inventory.add_tool(tool_id)
+	EventBus.tool_bought.emit(tool_id)
 	EventBus.message.emit("You bought: %s." % ToolCatalog.display_name(tool_id))
 	_rebuild()
 

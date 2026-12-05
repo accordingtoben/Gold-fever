@@ -44,6 +44,7 @@ var _safe_line: float = 0.0
 var _time: float = 0.0
 var _done: bool = false
 var _result_timer: float = 0.0
+var _was_tilting: bool = false
 
 var _gravel_spots: PackedVector2Array = PackedVector2Array()
 var _gold_spots: PackedVector2Array = PackedVector2Array()
@@ -86,7 +87,11 @@ func _process(delta: float) -> void:
 	_time += delta
 	_safe_line = clampf(_safe_base + _safe_wobble * (sin(_time * 1.3) + 0.6 * sin(_time * 2.9 + 1.0)) / 1.6, 0.05, 0.95)
 
-	if Input.is_action_pressed("pan_tilt"):
+	var tilting: bool = Input.is_action_pressed("pan_tilt")
+	if tilting and not _was_tilting:
+		EventBus.pan_swished.emit() # each new press of Space sloshes the water
+	_was_tilting = tilting
+	if tilting:
 		_tilt = minf(_tilt + _tilt_speed * delta, 1.0)
 	else:
 		_tilt = maxf(_tilt - _level_speed * delta, 0.0)

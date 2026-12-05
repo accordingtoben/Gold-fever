@@ -64,5 +64,5 @@ Players start with minimal gear (tin pan, shovel) and upgrade over time.
 
 \- \[x] 9. Save/load
 
-\- \[ ] 10. Polish: audio, day/night, tutorial
+\- \[x] 10. Polish: audio, day/night, tutorial
 

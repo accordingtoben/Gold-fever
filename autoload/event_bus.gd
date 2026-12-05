@@ -46,6 +46,10 @@ signal dig_failed(reason: String)
 
 ## The player pressed pan while standing at `world_position`.
 signal pan_requested(world_position: Vector2)
+## A pan was accepted and the minigame opened.
+signal pan_started
+## The player started a tilt (pressed Space) during the panning minigame.
+signal pan_swished
 ## A pan finished: `grams` recovered, `fraction` of the bucket's gold kept.
 signal panned(grams: float, fraction: float)
 ## A pan was refused; `reason` is player-facing text.
@@ -83,5 +87,7 @@ signal message(text: String)
 signal gold_sold(grams: float, dollars: int)
 ## The player rested at the general store until morning.
 signal rested
+## A tool or upgrade was bought at the general store.
+signal tool_bought(tool_id: String)
 
 @warning_ignore_restore("unused_signal")
