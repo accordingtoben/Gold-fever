@@ -1,0 +1,9 @@
+{
+	"required_tool_kind": "long_tom",
+	"seconds_per_bucket": 0.8,
+	"hours_per_bucket": 0.05,
+	"stamina_per_bucket": 2.0,
+	"gold_kept": 0.95,
+	"flow_frames_per_second": 6,
+	"running_frames_per_second": 12
+}

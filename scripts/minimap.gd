@@ -12,6 +12,8 @@ const DATA_PATH: String = "res://data/minimap.json"
 const MARGIN: float = 12.0
 const FOG: Color = Color("#1d1a17")
 const TREE: Color = Color("#2f5a2c")
+const DITCH_WET: Color = Color("#5d9bd8")
+const DITCH_DRY: Color = Color("#6b5137")
 const COLORS: Dictionary = {
 	WorldMap.Terrain.GRASS: Color("#5b8c3a"),
 	WorldMap.Terrain.BANK: Color("#d8c48a"),
@@ -37,6 +39,7 @@ var _town: Vector2 = Vector2.ZERO
 var _tent: Variant = null # Vector2i or null
 var _sluice: Variant = null
 var _rocker: Variant = null
+var _long_tom: Variant = null
 var _large: bool = false
 
 var _panel: PanelContainer
@@ -58,6 +61,12 @@ func _ready() -> void:
 	EventBus.sluice_packed.connect(func() -> void: _set_marker("_sluice", null))
 	EventBus.rocker_placed.connect(func(cell: Vector2i) -> void: _set_marker("_rocker", cell))
 	EventBus.rocker_packed.connect(func() -> void: _set_marker("_rocker", null))
+	EventBus.long_tom_placed.connect(func(cell: Vector2i) -> void: _set_marker("_long_tom", cell))
+	EventBus.long_tom_packed.connect(func() -> void: _set_marker("_long_tom", null))
+	EventBus.ditches_changed.connect(_on_ditches_changed)
+	# A filled-in square isn't a ditch any more, so repaint it on its own.
+	EventBus.ditch_dug.connect(func(cell: Vector2i, _dug: bool) -> void:
+		_on_ditches_changed([cell] as Array[Vector2i]))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -116,10 +125,24 @@ func _reveal_around(center: Vector2i) -> void:
 		_texture.update(_image)
 
 
+## Ditches dug or filled in: repaint the squares already explored.
+func _on_ditches_changed(cells: Array[Vector2i]) -> void:
+	if _map == null:
+		return
+	var repaint: Array[Vector2i] = cells.duplicate()
+	repaint.append_array(_map.get_ditch_cells())
+	for cell: Vector2i in repaint:
+		if _map.is_in_bounds(cell) and _explored[cell.y * _map.width + cell.x] != 0:
+			_paint(cell)
+	_texture.update(_image)
+
+
 func _paint(cell: Vector2i) -> void:
 	var color: Color = COLORS.get(_map.get_terrain(cell), FOG)
 	if _map.has_tree(cell):
 		color = TREE
+	if _map.is_ditch(cell):
+		color = DITCH_WET if _map.has_ditch_water(cell) else DITCH_DRY
 	_image.set_pixelv(cell, color)
 
 
@@ -211,6 +234,14 @@ func _draw_markers() -> void:
 		_markers.draw_rect(box, MARKER_OUTLINE, false, 1.0)
 		if _large:
 			_label(font, s + Vector2(0, -r * 1.6), "Sluice", label_size)
+
+	if _long_tom != null:
+		var l: Vector2 = (Vector2(_long_tom as Vector2i) + Vector2(0.5, 0.5)) * px
+		var trough := Rect2(l - Vector2(r * 1.3, r * 0.45), Vector2(r * 2.6, r * 0.9))
+		_markers.draw_rect(trough, Color("#a87444"))
+		_markers.draw_rect(trough, MARKER_OUTLINE, false, 1.0)
+		if _large:
+			_label(font, l + Vector2(0, r * 2.6), "Long tom", label_size)
 
 	if _rocker != null:
 		var k: Vector2 = (Vector2(_rocker as Vector2i) + Vector2(0.5, 0.5)) * px

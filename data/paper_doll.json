@@ -14,6 +14,8 @@
 		{ "id": "barrow", "label": "Barrow", "side": "bottom", "kinds": ["barrow"], "placeholder": "wheelbarrow" },
 		{ "id": "blanket", "label": "Blanket", "side": "bottom", "kinds": ["blanket"], "placeholder": "dry_wash_blanket" },
 		{ "id": "rocker", "label": "Rocker", "side": "bottom", "kinds": ["rocker"], "placeholder": "rocker" },
+		{ "id": "ditch", "label": "Ditch", "side": "bottom", "kinds": ["ditch"], "placeholder": "ditch_and_flume" },
+		{ "id": "long_tom", "label": "Long tom", "side": "bottom", "kinds": ["long_tom"], "placeholder": "long_tom" },
 		{ "id": "sluice", "label": "Sluice", "side": "bottom", "kinds": ["sluice"], "placeholder": "sluice_box" }
 	],
 	"pack": [

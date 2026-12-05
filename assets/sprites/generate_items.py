@@ -19,6 +19,7 @@ from generate_tent import inside, tent  # noqa: E402
 from generate_sluice import frame as sluice_frame  # noqa: E402
 from generate_rocker import frame as rocker_frame  # noqa: E402
 from generate_mule import frame as mule_frame  # noqa: E402
+from generate_long_tom import frame as long_tom_frame  # noqa: E402
 
 SIZE = 16
 OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "items")
@@ -149,6 +150,27 @@ def mule_icon():
     full = mule_frame(0)
     c.px = [row[7:23] for row in full[2:18]]
     return c
+
+
+def long_tom_icon():
+    c = Canvas()
+    c.px = [row[:] for row in long_tom_frame(0)]
+    return c
+
+
+def ditch_and_flume():
+    """A short wooden flume on a trestle, water running along it."""
+    c = Canvas()
+    wood, wood_dark = rgb(166, 120, 72), rgb(110, 74, 40)
+    water, streak = rgb(64, 120, 186), rgb(160, 202, 236)
+    c.line(4, 11, 4, 15, wood_dark)  # trestle legs
+    c.line(11, 9, 11, 14, wood_dark)
+    c.poly([(0, 6), (16, 3), (16, 9), (0, 12)], wood)
+    c.poly([(0, 7.5), (16, 4.5), (16, 7.5), (0, 10.5)], water)
+    for x, y in ((3, 8), (8, 7), (13, 6)):
+        c.set(x, y, streak)
+    c.line(0, 12, 16, 9, wood_dark)
+    return c.outline()
 
 
 def hand_lens():
@@ -341,6 +363,8 @@ ICONS = {
     "sluice_box": sluice_icon,
     "rocker": rocker_icon,
     "mule": mule_icon,
+    "ditch_and_flume": ditch_and_flume,
+    "long_tom": long_tom_icon,
     "concentrate": concentrate,
     "gold": gold,
     "paydirt": paydirt,

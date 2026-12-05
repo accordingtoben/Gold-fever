@@ -139,6 +139,24 @@ signal sluice_ran(loads: int)
 ## Number of concentrate pans carried changed.
 signal concentrates_changed(count: int)
 
+## Ditches (DitchSystem): V asks to dig (or fill in) the square in front;
+## a square was dug (`dug` true) or filled in; why not; and the ditch
+## squares whose water may have changed (all of them).
+signal ditch_requested(world_position: Vector2, facing: Vector2)
+signal ditch_dug(cell: Vector2i, dug: bool)
+signal ditch_failed(reason: String)
+signal ditches_changed(cells: Array[Vector2i])
+
+## The long tom (LongTomSystem): L sets it up beside a watered ditch or
+## packs it; shovelling buckets through it starts (how long, where) and
+## finishes (how many buckets).
+signal long_tom_requested(world_position: Vector2, facing: Vector2)
+signal long_tom_placed(cell: Vector2i)
+signal long_tom_packed
+signal long_tom_failed(reason: String)
+signal long_tom_run_started(seconds: float, long_tom_position: Vector2)
+signal long_tom_ran(buckets: int)
+
 ## The rocker (RockerSystem): G sets it up by the river or packs it; E next
 ## to it starts the minigame. While working it: a scoop shovelled in, a
 ## bucket of water poured, a push to rock it. Finished with the gold caught.

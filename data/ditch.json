@@ -1,0 +1,9 @@
+{
+	"required_tool_kind": "ditch",
+	"dig_seconds": 3.0,
+	"dig_stamina_cost": 14.0,
+	"dig_hours": 0.4,
+	"fill_seconds": 1.5,
+	"fill_stamina_cost": 5.0,
+	"fill_hours": 0.15
+}

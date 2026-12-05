@@ -70,7 +70,7 @@ Stretch goal (disabled by default): hydraulic monitor (1850s, but fits "one pers
 - [x] 14. Tier 1: pick, and dry washing (winnow dirt in a blanket) for dry ground away from water
 - [x] 15. Tier 2: rocker/cradle minigame (one hand shovels, other hand rocks, bucket water in); pan cleanup of the rocker's concentrate
 - [x] 16. Tier 2: mule companion (animal only) that increases carry capacity
-- [ ] 17. Tier 3: ditch and flume from a stream to a claim; long tom fed by the ditch (equipment is tied to its claim)
+- [x] 17. Tier 3: ditch and flume from a stream to a claim; long tom fed by the ditch (equipment is tied to its claim)
 - [ ] 18. Tier 3: coyote hole, a small solo tunnel dig for richer buried gravel
 - [ ] 19. Tier 4: water wheel powering a rocking or sluice rig (load it and walk away); linked sluice boxes
 - [ ] 20. Tier 4: quicksilver (extra fine-gold yield, poisoning risk) and the small mule-driven arrastra that grinds quartz while you dig

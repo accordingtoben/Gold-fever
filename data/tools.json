@@ -101,6 +101,22 @@
 		"description": "A sure-footed pack mule that follows you everywhere. Carries 8 more buckets of paydirt.",
 		"stats": { "paydirt_capacity_bonus": 8 }
 	},
+	"ditch_and_flume": {
+		"name": "Ditch & flume kit",
+		"kind": "ditch",
+		"tier": 3,
+		"price": 80,
+		"description": "Dig ditches (V) out from the river to your claim. A watered ditch counts as water: pan, classify and feed a long tom inland.",
+		"stats": {}
+	},
+	"long_tom": {
+		"name": "Long tom",
+		"kind": "long_tom",
+		"tier": 3,
+		"price": 140,
+		"description": "A long trough your ditch keeps running (L to set it beside a watered ditch, E to use). You only shovel: it keeps 95% of the gold.",
+		"stats": {}
+	},
 	"sluice_box": {
 		"name": "Sluice box",
 		"kind": "sluice",

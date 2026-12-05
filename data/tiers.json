@@ -11,7 +11,8 @@
       "min_richness": 0.6
     },
     "long_tom_100_loads": {
-      "description": "Run 100 loads through a long tom"
+      "description": "Run 100 buckets through a long tom",
+      "min_loads": 100
     }
   },
   "tiers": [

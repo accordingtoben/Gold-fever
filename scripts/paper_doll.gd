@@ -42,6 +42,7 @@ func _ready() -> void:
 	EventBus.dig_started.connect(func(_s: float) -> void: _digging = true)
 	EventBus.dug.connect(func(_c: Vector2i) -> void: _digging = false)
 	EventBus.dig_cancelled.connect(func() -> void: _digging = false)
+	EventBus.ditch_dug.connect(func(_c: Vector2i, _d: bool) -> void: _digging = false)
 
 
 func _unhandled_input(event: InputEvent) -> void:

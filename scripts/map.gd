@@ -56,6 +56,8 @@ var _trees: Dictionary = {}
 ## Things the player put down, such as the tent (Vector2i -> id). Whoever
 ## places one saves it; the map only answers questions about them.
 var _objects: Dictionary = {}
+## Ditch squares (DitchSystem): cell -> true if water is running in it.
+var _ditches: Dictionary = {}
 
 
 func _ready() -> void:
@@ -113,19 +115,46 @@ func is_water(cell: Vector2i) -> bool:
 
 
 ## True if `cell` or any of its 8 neighbours is water (the water's edge).
+## A ditch with water running in it counts, so you can work inland.
 func is_near_water(cell: Vector2i) -> bool:
 	for y: int in range(-1, 2):
 		for x: int in range(-1, 2):
-			if is_water(cell + Vector2i(x, y)):
+			var next: Vector2i = cell + Vector2i(x, y)
+			if is_water(next) or has_ditch_water(next):
 				return true
 	return false
 
 
-## Only open ground (grass and riverbank) can be dug; not town, water, or
-## a tree's roots.
+# --- Ditches (dug and filled by DitchSystem) ---
+
+func is_ditch(cell: Vector2i) -> bool:
+	return _ditches.has(cell)
+
+
+func has_ditch_water(cell: Vector2i) -> bool:
+	return _ditches.get(cell, false)
+
+
+## Adds (`watered` true/false) or, with `remove`, fills in a ditch square.
+func set_ditch(cell: Vector2i, watered: bool, remove: bool = false) -> void:
+	if remove:
+		_ditches.erase(cell)
+	else:
+		_ditches[cell] = watered
+
+
+func get_ditch_cells() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	cells.assign(_ditches.keys())
+	return cells
+
+
+## Only open ground (grass and riverbank) can be dug; not town, water, a
+## tree's roots, something placed there, or a ditch.
 func is_diggable(cell: Vector2i) -> bool:
 	var t: int = get_terrain(cell)
-	return (t == Terrain.GRASS or t == Terrain.BANK) and not has_tree(cell) and not _objects.has(cell)
+	return (t == Terrain.GRASS or t == Terrain.BANK) and not has_tree(cell) \
+		and not _objects.has(cell) and not _ditches.has(cell)
 
 
 ## True if the player can stand on `cell`: in the map, not water or a
