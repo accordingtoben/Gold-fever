@@ -1,19 +1,28 @@
 {
   "version": 1,
-  "notes": "Solo design: each tier automates one step of dig -> haul -> wash -> collect. No hired helpers. Requirements are CUMULATIVE (lifetime totals), and a tier unlocks automatically once all three gates are met.",
+  "notes": "Solo design: each tier automates one step of dig -> haul -> wash -> collect, so you do less by hand, never with hired help (mules are animals). Requirements are CUMULATIVE (lifetime totals), and a tier unlocks automatically once all three gates are met.",
   "milestones": {
-    "show_color": { "description": "Pan out a good showing of gold", "min_grams": 0.1 },
-    "strike_rich_pocket": { "description": "Dig into a rich pocket of gold", "min_richness": 0.6 },
-    "long_tom_100_loads": { "description": "Run 100 loads through a long tom" }
+    "show_color": {
+      "description": "Pan out a good showing of gold",
+      "min_grams": 0.1
+    },
+    "strike_rich_pocket": {
+      "description": "Dig into a rich pocket of gold",
+      "min_richness": 0.6
+    },
+    "long_tom_100_loads": {
+      "description": "Run 100 loads through a long tom"
+    }
   },
   "tiers": [
     {
       "id": 1,
       "name": "Tent Camp",
       "year": 1848,
-      "description": "Everything is done by hand. Prices are brutal and the nearest town is a few tents.",
+      "description": "Everything is done by hand: tin pan, pick and shovel. Away from water you dry-wash, winnowing dirt in a blanket.",
       "automates": "nothing",
-      "tradeoff": "Low yield, but you can work anywhere.",
+      "bottleneck": "Your own stamina and how much you can carry.",
+      "tradeoff": "Low yield, but you can work anywhere, even dry ground with the blanket.",
       "price_multiplier": 2.5,
       "requirements": {
         "lifetime_gold_sold": 0,
@@ -21,18 +30,33 @@
         "milestone": null
       },
       "fund_project": null,
-      "buildings": ["tent_store", "assay_tent"],
+      "buildings": [
+        "tent_store",
+        "assay_tent"
+      ],
       "unlocks": {
-        "tools": ["tin_pan", "shovel", "dry_wash_blanket"],
-        "features": ["scouting", "prospecting_samples", "panning", "digging"]
+        "tools": [
+          "tin_pan",
+          "pickaxe",
+          "shovel",
+          "dry_wash_blanket"
+        ],
+        "features": [
+          "scouting",
+          "prospecting_samples",
+          "panning",
+          "digging",
+          "dry_washing"
+        ]
       }
     },
     {
       "id": 2,
       "name": "Boomtown",
       "year": 1849,
-      "description": "Word has spread and a real store opens. The rocker washes more dirt per hour than a pan ever could.",
+      "description": "A real store opens. The rocker washes the dirt for you: shovel with one hand, rock with the other, bucket the water in. A mule carries what you can't, and your pan becomes the cleanup tool for the rocker's concentrate.",
       "automates": "wash",
+      "bottleneck": "Hauling water and dirt to the rocker.",
       "tradeoff": "Wash far more dirt, but you must work near water.",
       "price_multiplier": 1.75,
       "requirements": {
@@ -44,18 +68,30 @@
         "name": "Boardwalk and General Store",
         "description": "Chip in to build a proper store so supplies stop arriving at tent-camp prices."
       },
-      "buildings": ["general_store", "assay_office"],
+      "buildings": [
+        "general_store",
+        "assay_office"
+      ],
       "unlocks": {
-        "tools": ["steel_pan", "pickaxe", "rocker", "water_bucket", "mule"],
-        "features": ["rocker_minigame", "mule_hauling"]
+        "tools": [
+          "rocker",
+          "water_bucket",
+          "mule"
+        ],
+        "features": [
+          "rocker_minigame",
+          "pan_cleanup",
+          "mule_hauling"
+        ]
       }
     },
     {
       "id": 3,
       "name": "Settlement",
       "year": 1850,
-      "description": "A ditch brings the water to you. A long tom does the washing while you shovel.",
+      "description": "Dig a ditch or flume from a stream to your claim and the water comes to you. It feeds a long tom, so all you do is shovel in: your ditch does the work of a helper. A small hand-dug coyote hole reaches richer buried gravel.",
       "automates": "water_delivery",
+      "bottleneck": "Shovelling: the long tom takes all the dirt you can give it.",
       "tradeoff": "Great yield, but your ditch ties you to one claim.",
       "price_multiplier": 1.25,
       "requirements": {
@@ -67,19 +103,31 @@
         "name": "Town Bank",
         "description": "A bank means safe storage and credit for bigger equipment."
       },
-      "buildings": ["bank", "blacksmith"],
+      "buildings": [
+        "bank",
+        "blacksmith"
+      ],
       "unlocks": {
-        "tools": ["fine_mesh_pan", "ditch_and_flume", "long_tom", "coyote_hole_kit", "blasting_powder"],
-        "features": ["ditch_building", "claim_tied_equipment", "coyote_hole_digging"]
+        "tools": [
+          "ditch_and_flume",
+          "long_tom",
+          "coyote_hole_kit"
+        ],
+        "features": [
+          "ditch_building",
+          "claim_tied_equipment",
+          "coyote_hole_digging"
+        ]
       }
     },
     {
       "id": 4,
       "name": "Prospector's Claim",
       "year": 1852,
-      "description": "A water wheel runs your rig while you dig. Quicksilver catches the fine gold, at a price to your health.",
+      "description": "A water wheel powers a rocking or sluice rig, so you load it and walk away. Linked sluice boxes with quicksilver catch the fine gold, at the risk of poisoning. A small mule-driven arrastra grinds quartz while you dig.",
       "automates": "processing",
-      "tradeoff": "Massive yield, but it needs capital, upkeep and a steady water supply.",
+      "bottleneck": "Capital, upkeep and a steady supply of water.",
+      "tradeoff": "Massive yield, but quicksilver costs your health and the rig needs upkeep.",
       "price_multiplier": 1.0,
       "requirements": {
         "lifetime_gold_sold": 12000,
@@ -90,15 +138,29 @@
         "name": "Ditch Company",
         "description": "Invest in a shared water supply so your wheel never runs dry."
       },
-      "buildings": ["claims_office", "machine_shop"],
+      "buildings": [
+        "claims_office",
+        "machine_shop"
+      ],
       "unlocks": {
-        "tools": ["water_wheel", "sluice_line", "quicksilver_kit", "arrastra"],
-        "features": ["automated_processing", "mercury_amalgamation", "ore_grinding"]
+        "tools": [
+          "water_wheel",
+          "sluice_line",
+          "quicksilver_kit",
+          "arrastra"
+        ],
+        "features": [
+          "automated_processing",
+          "mercury_amalgamation",
+          "ore_grinding"
+        ]
       }
     }
   ],
   "stretch_goals": {
-    "description": "Not enabled by default. Hydraulic mining is 1850s, so it is optional late-game content.",
-    "tools": ["hydraulic_monitor"]
+    "description": "Not enabled by default. The hydraulic monitor is 1850s but fits 'one person, big machine', so it is optional late-game content.",
+    "tools": [
+      "hydraulic_monitor"
+    ]
   }
 }

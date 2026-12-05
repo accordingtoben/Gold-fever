@@ -38,14 +38,14 @@ A tier unlocks automatically when ALL THREE gates are met (all values are cumula
 Store prices are multiplied by the tier's price_multiplier (high early scarcity, falling as supply improves).
 Every item in data/tools.json has a "tier" field; the store only lists items where TownTier.is_tier_unlocked(item.tier).
 
-| Tier | Name | Automates | Tools / methods | Tradeoff |
-|------|------|-----------|-----------------|----------|
-| 1 | Tent Camp (1848) | nothing, all by hand | tin pan, shovel, dry-wash blanket | Low yield, work anywhere |
-| 2 | Boomtown (1849) | the wash step | steel pan, pickaxe, rocker (shovel one hand, rock the other), water bucket, mule | Must work near water |
-| 3 | Settlement (1850) | water delivery | ditch and flume, long tom (ditch feeds it, player only shovels), coyote hole (small solo tunnel), fine-mesh pan, blasting powder | Ditch ties you to one claim |
-| 4 | Prospector's Claim (1852) | processing | water wheel rig, linked sluice boxes, quicksilver (more fine gold, health risk), mule-driven arrastra | Needs capital, upkeep, steady water |
+| Tier | Name | Automates | Tools / methods | Bottleneck |
+|------|------|-----------|-----------------|------------|
+| 1 | Tent Camp (1848) | nothing, all by hand | tin pan, pick, shovel; dry washing (winnowing dirt in a blanket) for dry ground away from water | Your stamina and carry capacity |
+| 2 | Boomtown (1849) | the wash step | rocker/cradle (shovel with one hand, rock with the other, bucket the water in); mule (an animal) for carry capacity; the pan becomes the cleanup tool for the rocker's concentrate | Hauling water and dirt; must work near water |
+| 3 | Settlement (1850) | water delivery | ditch or flume from a stream to your claim; long tom fed by the ditch (you only shovel in; "your ditch does the work of a helper"); small hand-dug coyote hole for richer buried gravel | Shovelling; the ditch ties you to one claim |
+| 4 | Prospector's Claim (1852) | processing | water wheel powering a rocking or sluice rig (load it and walk away); linked sluice boxes with quicksilver for fine gold (poisoning risk); small mule-driven arrastra grinds quartz while you dig | Capital, upkeep, steady water |
 
-Stretch goal (disabled by default): hydraulic monitor (1850s).
+Stretch goal (disabled by default): hydraulic monitor (1850s, but fits "one person, big machine").
 
 ## Other planned systems
 - Survival and health: food, scurvy, rest, quicksilver exposure.
@@ -64,15 +64,16 @@ Stretch goal (disabled by default): hydraulic monitor (1850s).
 - [ ] 10. Polish: audio, day/night, tutorial
 
 ### Town tiers and solo mining methods
-- [ ] 11. TownTier autoload + data/tiers.json: add "tier" field to every item in tools.json, filter the shop by tier, scale prices with the tier multiplier, call TownTier.register_sale() from the assay office
-- [ ] 12. Town progress UI: show the three gates for the next tier and a Town Fund investment button (shop deducts money, then calls TownTier.add_to_fund())
+- [x] 11. TownTier autoload + data/tiers.json: add "tier" field to every item in tools.json, filter the shop by tier, scale prices with the tier multiplier, call TownTier.register_sale() from the assay office
+- [x] 12. Town progress UI: show the three gates for the next tier and a Town Fund investment button (shop deducts money, then calls TownTier.add_to_fund())
 - [ ] 13. Milestones: fire TownTier.complete_milestone() from gameplay ("show_color" when a pan shows gold, "strike_rich_pocket", "long_tom_100_loads")
-- [ ] 14. Tier 2: rocker minigame (one hand shovels, other hand rocks, bucket water in) and pan cleanup of concentrate
-- [ ] 15. Tier 2: mule companion (animal only) that increases carry capacity
-- [ ] 16. Tier 3: ditch and flume placement from a stream to a claim; long tom fed by the ditch (equipment is tied to its claim)
-- [ ] 17. Tier 3: coyote hole, a small solo tunnel dig for buried gravel
-- [ ] 18. Tier 4: water wheel powering an automated rig; linked sluice boxes
-- [ ] 19. Tier 4: quicksilver (extra fine-gold yield, health cost) and the mule-driven arrastra for quartz
-- [ ] 20. Survival and health: food, scurvy, rest
-- [ ] 21. Claim staking and claim jumpers
-- [ ] 22. Stretch: hydraulic monitor
+- [ ] 14. Tier 1: pick, and dry washing (winnow dirt in a blanket) for dry ground away from water
+- [ ] 15. Tier 2: rocker/cradle minigame (one hand shovels, other hand rocks, bucket water in); pan cleanup of the rocker's concentrate
+- [ ] 16. Tier 2: mule companion (animal only) that increases carry capacity
+- [ ] 17. Tier 3: ditch and flume from a stream to a claim; long tom fed by the ditch (equipment is tied to its claim)
+- [ ] 18. Tier 3: coyote hole, a small solo tunnel dig for richer buried gravel
+- [ ] 19. Tier 4: water wheel powering a rocking or sluice rig (load it and walk away); linked sluice boxes
+- [ ] 20. Tier 4: quicksilver (extra fine-gold yield, poisoning risk) and the small mule-driven arrastra that grinds quartz while you dig
+- [ ] 21. Survival and health: food, scurvy, rest
+- [ ] 22. Claim staking and claim jumpers
+- [ ] 23. Stretch: hydraulic monitor
