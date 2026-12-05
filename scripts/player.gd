@@ -86,6 +86,10 @@ func _ready() -> void:
 		_digging = false
 		_sluicing = false)
 	EventBus.ditch_dug.connect(func(_cell: Vector2i, _dug: bool) -> void: _digging = false)
+	EventBus.coyote_sunk.connect(func(_cell: Vector2i) -> void: _digging = false)
+	EventBus.coyote_filled.connect(func(_cell: Vector2i) -> void: _digging = false)
+	EventBus.coyote_run_started.connect(_on_coyote_run_started)
+	EventBus.coyote_run_finished.connect(func(_buckets: int) -> void: _digging = false)
 	EventBus.dug.connect(func(_cell: Vector2i) -> void: _digging = false)
 	EventBus.dig_cancelled.connect(func() -> void: _digging = false)
 	EventBus.camp_sleep_started.connect(_on_camp_sleep_started)
@@ -132,6 +136,14 @@ func _on_sluice_run_started(_seconds: float, sluice_position: Vector2) -> void:
 	_on_dig_started(0.0)
 	_sluicing = true
 	var dx: float = sluice_position.x - global_position.x
+	if absf(dx) > 4.0:
+		_dig_side = -1 if dx < 0.0 else 1
+
+
+## Digging gravel out of a coyote hole: swing the shovel facing the hole.
+func _on_coyote_run_started(hole_position: Vector2) -> void:
+	_on_dig_started(0.0)
+	var dx: float = hole_position.x - global_position.x
 	if absf(dx) > 4.0:
 		_dig_side = -1 if dx < 0.0 else 1
 
@@ -190,6 +202,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		EventBus.ditch_requested.emit(global_position, facing)
 	elif event.is_action_pressed("long_tom"):
 		EventBus.long_tom_requested.emit(global_position, facing)
+	elif event.is_action_pressed("coyote"):
+		EventBus.coyote_requested.emit(global_position, facing)
 	elif event.is_action_pressed("pan"):
 		EventBus.pan_requested.emit(global_position)
 	elif event.is_action_pressed("sample"):
@@ -275,7 +289,7 @@ func load_state(data: Dictionary) -> void:
 ## Registers default keys for any action not already defined in
 ## Project Settings > Input Map (rebinding there takes precedence):
 ## WASD/arrows move, Space dig, F classify, Q pan, R soil sample, T tent,
-## B sluice box, G rocker, V ditch, L long tom, Tab big map,
+## B sluice box, G rocker, V ditch, L long tom, K coyote hole, Tab big map,
 ## E interact (shops, tent),
 ## Space tilts the pan in the minigame, H skips the tutorial, M mutes sound,
 ## C opens the character screen, Esc opens the pause menu.
@@ -297,6 +311,7 @@ func _ensure_input_actions() -> void:
 		"rocker": [KEY_G],
 		"ditch": [KEY_V],
 		"long_tom": [KEY_L],
+		"coyote": [KEY_K],
 		"map": [KEY_TAB],
 		"skip_tutorial": [KEY_H],
 		"mute": [KEY_M],

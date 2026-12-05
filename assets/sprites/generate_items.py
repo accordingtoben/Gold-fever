@@ -20,6 +20,7 @@ from generate_sluice import frame as sluice_frame  # noqa: E402
 from generate_rocker import frame as rocker_frame  # noqa: E402
 from generate_mule import frame as mule_frame  # noqa: E402
 from generate_long_tom import frame as long_tom_frame  # noqa: E402
+from generate_coyote_hole import frame as coyote_frame  # noqa: E402
 
 SIZE = 16
 OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "items")
@@ -155,6 +156,12 @@ def mule_icon():
 def long_tom_icon():
     c = Canvas()
     c.px = [row[:] for row in long_tom_frame(0)]
+    return c
+
+
+def coyote_hole_kit():
+    c = Canvas()
+    c.px = [row[:] for row in coyote_frame(0)]
     return c
 
 
@@ -365,6 +372,7 @@ ICONS = {
     "mule": mule_icon,
     "ditch_and_flume": ditch_and_flume,
     "long_tom": long_tom_icon,
+    "coyote_hole_kit": coyote_hole_kit,
     "concentrate": concentrate,
     "gold": gold,
     "paydirt": paydirt,

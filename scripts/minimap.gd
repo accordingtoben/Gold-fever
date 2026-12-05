@@ -40,6 +40,8 @@ var _tent: Variant = null # Vector2i or null
 var _sluice: Variant = null
 var _rocker: Variant = null
 var _long_tom: Variant = null
+## Coyote hole squares (cell -> true).
+var _holes: Dictionary = {}
 var _large: bool = false
 
 var _panel: PanelContainer
@@ -64,6 +66,12 @@ func _ready() -> void:
 	EventBus.long_tom_placed.connect(func(cell: Vector2i) -> void: _set_marker("_long_tom", cell))
 	EventBus.long_tom_packed.connect(func() -> void: _set_marker("_long_tom", null))
 	EventBus.ditches_changed.connect(_on_ditches_changed)
+	EventBus.coyote_sunk.connect(func(cell: Vector2i) -> void:
+		_holes[cell] = true
+		_markers.queue_redraw())
+	EventBus.coyote_filled.connect(func(cell: Vector2i) -> void:
+		_holes.erase(cell)
+		_markers.queue_redraw())
 	# A filled-in square isn't a ditch any more, so repaint it on its own.
 	EventBus.ditch_dug.connect(func(cell: Vector2i, _dug: bool) -> void:
 		_on_ditches_changed([cell] as Array[Vector2i]))
@@ -234,6 +242,14 @@ func _draw_markers() -> void:
 		_markers.draw_rect(box, MARKER_OUTLINE, false, 1.0)
 		if _large:
 			_label(font, s + Vector2(0, -r * 1.6), "Sluice", label_size)
+
+	for cell: Vector2i in _holes:
+		var h: Vector2 = (Vector2(cell) + Vector2(0.5, 0.5)) * px
+		_markers.draw_circle(h, r * 0.7, MARKER_OUTLINE)
+		_markers.draw_circle(h, r * 0.45, Color("#8a6a44"))
+	if _large and not _holes.is_empty():
+		var first: Vector2 = (Vector2(_holes.keys()[0] as Vector2i) + Vector2(0.5, 0.5)) * px
+		_label(font, first + Vector2(0, r * 2.4), "Coyote hole" if _holes.size() == 1 else "Coyote holes", label_size)
 
 	if _long_tom != null:
 		var l: Vector2 = (Vector2(_long_tom as Vector2i) + Vector2(0.5, 0.5)) * px

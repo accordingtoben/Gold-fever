@@ -16,6 +16,7 @@
 		{ "id": "rocker", "label": "Rocker", "side": "bottom", "kinds": ["rocker"], "placeholder": "rocker" },
 		{ "id": "ditch", "label": "Ditch", "side": "bottom", "kinds": ["ditch"], "placeholder": "ditch_and_flume" },
 		{ "id": "long_tom", "label": "Long tom", "side": "bottom", "kinds": ["long_tom"], "placeholder": "long_tom" },
+		{ "id": "coyote", "label": "Coyote", "side": "bottom", "kinds": ["coyote"], "placeholder": "coyote_hole_kit" },
 		{ "id": "sluice", "label": "Sluice", "side": "bottom", "kinds": ["sluice"], "placeholder": "sluice_box" }
 	],
 	"pack": [

@@ -117,6 +117,14 @@
 		"description": "A long trough your ditch keeps running (L to set it beside a watered ditch, E to use). You only shovel: it keeps 95% of the gold.",
 		"stats": {}
 	},
+	"coyote_hole_kit": {
+		"name": "Coyote hole kit",
+		"kind": "coyote",
+		"tier": 3,
+		"price": 60,
+		"description": "Timbers and a hand windlass. Sink a small shaft (K) on dry ground and tunnel for the richer gravel buried deep (E). Mind the cave-ins.",
+		"stats": {}
+	},
 	"sluice_box": {
 		"name": "Sluice box",
 		"kind": "sluice",

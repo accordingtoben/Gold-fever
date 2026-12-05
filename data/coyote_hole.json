@@ -1,0 +1,30 @@
+{
+	"required_tool_kind": "coyote",
+	"min_squares_from_water": 3,
+	"sink_seconds": 6.0,
+	"sink_stamina_cost": 30.0,
+	"sink_hours": 2.0,
+	"fill_seconds": 2.0,
+	"fill_stamina_cost": 8.0,
+	"fill_hours": 0.25,
+	"search_radius": 2,
+	"deep_richness_multiplier": 1.6,
+	"deep_richness_bonus": 0.08,
+	"buckets_per_hole": 8,
+	"depletion_per_bucket": 0.08,
+	"bucket_seconds": 2.5,
+	"bucket_stamina_cost": 8.0,
+	"bucket_hours": 0.3,
+	"yield_variance": 0.25,
+	"cave_in_chance": 0.06,
+	"cave_in_stamina_cost": 10.0,
+	"cave_in_hours": 0.5,
+	"crank_frames_per_second": 6,
+	"readings": [
+		{ "below": 0.15, "text": "barren" },
+		{ "below": 0.35, "text": "poor" },
+		{ "below": 0.6, "text": "fair" },
+		{ "below": 0.85, "text": "rich" },
+		{ "below": 99.0, "text": "like a bonanza" }
+	]
+}

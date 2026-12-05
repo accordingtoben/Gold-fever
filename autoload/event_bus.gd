@@ -147,6 +147,18 @@ signal ditch_dug(cell: Vector2i, dug: bool)
 signal ditch_failed(reason: String)
 signal ditches_changed(cells: Array[Vector2i])
 
+## Coyote holes (CoyoteHoleSystem): K asks to sink a hole (or fill one
+## in) in front; a hole was sunk / filled in; why not. Digging buckets of
+## deep gravel from a hole starts (where the hole is) and finishes (how
+## many buckets); a cave-in cut it short.
+signal coyote_requested(world_position: Vector2, facing: Vector2)
+signal coyote_sunk(cell: Vector2i)
+signal coyote_filled(cell: Vector2i)
+signal coyote_failed(reason: String)
+signal coyote_run_started(hole_position: Vector2)
+signal coyote_run_finished(buckets: int)
+signal coyote_caved_in
+
 ## The long tom (LongTomSystem): L sets it up beside a watered ditch or
 ## packs it; shovelling buckets through it starts (how long, where) and
 ## finishes (how many buckets).

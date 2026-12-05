@@ -26,6 +26,7 @@
 [ext_resource type="Script" uid="uid://b4e7pqytbr73t" path="res://scripts/mule_follower.gd" id="24_y6deb"]
 [ext_resource type="Script" uid="uid://bek3hn6fufsnd" path="res://scripts/ditch_system.gd" id="25_og1vs"]
 [ext_resource type="Script" uid="uid://bbhmef2pgkepn" path="res://scripts/long_tom_system.gd" id="26_2wyq8"]
+[ext_resource type="Script" uid="uid://btibsyc3iwgt4" path="res://scripts/coyote_hole_system.gd" id="27_vxglm"]
 
 [node name="Main" type="Node2D" unique_id=1732344502]
 y_sort_enabled = true
@@ -106,3 +107,6 @@ script = ExtResource("25_og1vs")
 
 [node name="LongTomSystem" type="Node2D" parent="." unique_id=715581049]
 script = ExtResource("26_2wyq8")
+
+[node name="CoyoteHoleSystem" type="Node2D" parent="." unique_id=338990533]
+script = ExtResource("27_vxglm")
