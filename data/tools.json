@@ -141,6 +141,14 @@
 		"description": "A line of sluice boxes for your water wheel rig: it washes twice as fast and keeps more of the gold.",
 		"stats": { "rig_speed_multiplier": 2.0, "rig_gold_kept_bonus": 0.04 }
 	},
+	"arrastra": {
+		"name": "Arrastra",
+		"kind": "arrastra",
+		"tier": 4,
+		"price": 180,
+		"description": "A stone grinding floor your mule drags a heavy stone round. Dig quartz veins for sacks of ore, hitch up the mule (X) and it grinds the locked-in gold free while you dig. Needs a mule.",
+		"stats": {}
+	},
 	"quicksilver_kit": {
 		"name": "Quicksilver flask",
 		"kind": "quicksilver",

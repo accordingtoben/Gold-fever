@@ -184,6 +184,20 @@ signal water_wheel_done
 signal quicksilver_exposure_changed(exposure: float, symptom: String)
 signal quicksilver_poisoned(symptom: String)
 
+## The arrastra (ArrastraSystem): X builds it and hitches the mule, or packs
+## it up; why not. Sacks of ore tipped in, gold collected from it, and the
+## floor running out of ore. A sack of quartz ore was dug from a vein.
+signal arrastra_requested(world_position: Vector2, facing: Vector2)
+signal arrastra_placed(cell: Vector2i)
+signal arrastra_packed
+signal arrastra_failed(reason: String)
+signal arrastra_loaded(sacks: int)
+signal arrastra_collected(grams: float)
+signal arrastra_done
+signal ore_dug(cell: Vector2i)
+## Sacks of quartz ore carried (Inventory).
+signal ore_changed(count: int)
+
 ## The rocker (RockerSystem): G sets it up by the river or packs it; E next
 ## to it starts the minigame. While working it: a scoop shovelled in, a
 ## bucket of water poured, a push to rock it. Finished with the gold caught.

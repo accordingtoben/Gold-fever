@@ -19,6 +19,7 @@
 		{ "id": "coyote", "label": "Coyote", "side": "bottom", "kinds": ["coyote"], "placeholder": "coyote_hole_kit" },
 		{ "id": "wheel", "label": "Wheel", "side": "bottom", "kinds": ["water_wheel"], "placeholder": "water_wheel" },
 		{ "id": "sluice_line", "label": "Sluice line", "side": "bottom", "kinds": ["sluice_line"], "placeholder": "sluice_line" },
+		{ "id": "arrastra", "label": "Arrastra", "side": "bottom", "kinds": ["arrastra"], "placeholder": "arrastra" },
 		{ "id": "sluice", "label": "Sluice", "side": "bottom", "kinds": ["sluice"], "placeholder": "sluice_box" }
 	],
 	"pack": [

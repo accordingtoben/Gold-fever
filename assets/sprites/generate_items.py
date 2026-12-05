@@ -202,6 +202,24 @@ def quicksilver_kit():
     return c.outline()
 
 
+def arrastra_icon():
+    """The arrastra's stone floor, centre post, sweep arm and drag stone."""
+    c = Canvas()
+    stone, stone_dark, quartz = rgb(150, 144, 132), rgb(118, 112, 102), rgb(236, 232, 222)
+    c.ellipse(8, 11, 7.5, 4.5, stone)
+    for x, y in ((3, 10), (6, 13), (11, 9), (12, 13), (9, 12)):
+        c.set(x, y, stone_dark)
+    for x, y in ((5, 11), (10, 11), (13, 11)):
+        c.set(x, y, quartz)
+    c.line(7, 3, 7, 11, rgb(110, 76, 42))                  # post
+    c.line(8, 3, 8, 11, rgb(150, 108, 62))
+    c.line(8, 4, 15, 7, rgb(140, 100, 58))                 # sweep arm
+    c.line(12, 6, 12, 11, rgb(70, 70, 78))                 # chain
+    c.poly([(10.5, 11), (14.5, 11), (14.5, 14), (10.5, 14)], rgb(96, 92, 88))  # drag stone
+    c.set(11, 11, rgb(136, 132, 126))
+    return c.outline()
+
+
 def ditch_and_flume():
     """A short wooden flume on a trestle, water running along it."""
     c = Canvas()
@@ -413,6 +431,7 @@ ICONS = {
     "water_wheel": water_wheel_icon,
     "sluice_line": sluice_line,
     "quicksilver_kit": quicksilver_kit,
+    "arrastra": arrastra_icon,
     "concentrate": concentrate,
     "gold": gold,
     "paydirt": paydirt,

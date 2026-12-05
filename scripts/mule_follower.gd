@@ -53,9 +53,16 @@ func _ready() -> void:
 	_on_tools_changed(Inventory.get_tools())
 
 
+## Shown while you own a mule that's with you (not hitched to the arrastra).
 func _on_tools_changed(tools: Array[String]) -> void:
-	_owned = ToolCatalog.has_kind(tools, str(_data["required_tool_kind"]))
+	_owned = false
+	for tool_id: String in tools:
+		var is_mule: bool = str(ToolCatalog.get_info(tool_id).get("kind", "")) == str(_data["required_tool_kind"])
+		if is_mule and not Inventory.is_tool_away(tool_id):
+			_owned = true
 	visible = _owned and _placed
+	if not _owned:
+		_placed = false # turn up behind the miner when it's back
 
 
 func _on_player_moved(world_position: Vector2, facing: Vector2) -> void:

@@ -1,0 +1,11 @@
+{
+	"required_tool_kind": "arrastra",
+	"animal_tool_kind": "mule",
+	"locked_gold_ratio": 1.0,
+	"ore_capacity": 8,
+	"hopper_capacity": 16,
+	"hours_per_sack": 1.0,
+	"gold_recovered": 0.85,
+	"max_hours_per_update": 16.0,
+	"turn_frames_per_second": 4
+}

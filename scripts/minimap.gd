@@ -41,6 +41,7 @@ var _sluice: Variant = null
 var _rocker: Variant = null
 var _long_tom: Variant = null
 var _wheel: Variant = null
+var _arrastra: Variant = null
 ## Coyote hole squares (cell -> true).
 var _holes: Dictionary = {}
 var _large: bool = false
@@ -68,6 +69,8 @@ func _ready() -> void:
 	EventBus.long_tom_packed.connect(func() -> void: _set_marker("_long_tom", null))
 	EventBus.water_wheel_placed.connect(func(cell: Vector2i) -> void: _set_marker("_wheel", cell))
 	EventBus.water_wheel_packed.connect(func() -> void: _set_marker("_wheel", null))
+	EventBus.arrastra_placed.connect(func(cell: Vector2i) -> void: _set_marker("_arrastra", cell))
+	EventBus.arrastra_packed.connect(func() -> void: _set_marker("_arrastra", null))
 	EventBus.ditches_changed.connect(_on_ditches_changed)
 	EventBus.coyote_sunk.connect(func(cell: Vector2i) -> void:
 		_holes[cell] = true
@@ -270,6 +273,14 @@ func _draw_markers() -> void:
 		_markers.draw_line(w - Vector2(0, r * 0.7), w + Vector2(0, r * 0.7), MARKER_OUTLINE, 1.0)
 		if _large:
 			_label(font, w + Vector2(0, r * 2.6), "Water wheel", label_size)
+
+	if _arrastra != null:
+		var a: Vector2 = (Vector2(_arrastra as Vector2i) + Vector2(0.5, 0.5)) * px
+		_markers.draw_circle(a, r * 1.0, MARKER_OUTLINE)
+		_markers.draw_circle(a, r * 0.75, Color("#968f84"))
+		_markers.draw_circle(a, r * 0.25, Color("#6e4c2a"))
+		if _large:
+			_label(font, a + Vector2(0, r * 2.6), "Arrastra", label_size)
 
 	if _rocker != null:
 		var k: Vector2 = (Vector2(_rocker as Vector2i) + Vector2(0.5, 0.5)) * px

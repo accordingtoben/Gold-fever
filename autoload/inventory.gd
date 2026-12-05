@@ -17,6 +17,12 @@ var _paydirt: PackedFloat32Array = PackedFloat32Array()
 var _pan_loads: PackedFloat32Array = PackedFloat32Array()
 ## Hidden gold content (grams) of each concentrate pan from the sluice.
 var _concentrates: PackedFloat32Array = PackedFloat32Array()
+## Hidden gold locked in each sack of quartz ore (for the arrastra). Sacks
+## don't count against bucket capacity; the arrastra sets their own limit.
+var _ore: PackedFloat32Array = PackedFloat32Array()
+## Owned tools that are out working somewhere (the mule hitched to the
+## arrastra): they don't add their carrying bonus while away.
+var _away: Array[String] = []
 
 
 func _ready() -> void:
@@ -32,6 +38,9 @@ func new_game(data: Dictionary) -> void:
 	EventBus.pan_loads_changed.emit(0)
 	_concentrates.clear()
 	EventBus.concentrates_changed.emit(0)
+	_ore.clear()
+	EventBus.ore_changed.emit(0)
+	_away.clear()
 	_tools.clear()
 	for tool_id: Variant in data["starting_tools"]:
 		_tools.append(str(tool_id))
@@ -54,6 +63,7 @@ func save_state() -> Dictionary:
 		"paydirt": _paydirt.duplicate(),
 		"pan_loads": _pan_loads.duplicate(),
 		"concentrates": _concentrates.duplicate(),
+		"ore": _ore.duplicate(),
 	}
 
 
@@ -68,6 +78,9 @@ func load_state(data: Dictionary) -> void:
 	EventBus.pan_loads_changed.emit(_pan_loads.size())
 	_concentrates = PackedFloat32Array(data.get("concentrates", []))
 	EventBus.concentrates_changed.emit(_concentrates.size())
+	_ore = PackedFloat32Array(data.get("ore", []))
+	_away.clear() # the arrastra (loaded after this) hitches the mule up again
+	EventBus.ore_changed.emit(_ore.size())
 	EventBus.gold_changed.emit(gold_grams)
 	EventBus.tools_changed.emit(get_tools())
 	_update_capacity()
@@ -75,8 +88,11 @@ func load_state(data: Dictionary) -> void:
 
 ## Recomputes bucket capacity from tools and announces it.
 func _update_capacity() -> void:
-	paydirt_capacity = _base_paydirt_capacity \
-		+ roundi(ToolCatalog.bonus(_tools, "paydirt_capacity_bonus"))
+	var with_you: Array[String] = []
+	for tool_id: String in _tools:
+		if not tool_id in _away:
+			with_you.append(tool_id)
+	paydirt_capacity = _base_paydirt_capacity + roundi(ToolCatalog.bonus(with_you, "paydirt_capacity_bonus"))
 	EventBus.paydirt_changed.emit(get_paydirt_count(), paydirt_capacity)
 
 
@@ -195,7 +211,43 @@ func take_concentrate() -> float:
 	return grams
 
 
+# --- Quartz ore (for the arrastra) ---
+
+func get_ore_count() -> int:
+	return _ore.size()
+
+
+func add_ore(grams: float) -> void:
+	_ore.append(maxf(grams, 0.0))
+	EventBus.ore_changed.emit(_ore.size())
+
+
+## Removes the oldest sack and returns its locked gold (grams), or -1.0.
+func take_ore() -> float:
+	if _ore.is_empty():
+		return -1.0
+	var grams: float = _ore[0]
+	_ore.remove_at(0)
+	EventBus.ore_changed.emit(_ore.size())
+	return grams
+
+
 # --- Tools ---
+
+## Marks an owned tool as out working (true) or back with you (false).
+## Not saved here: whatever sent it away restores it on load.
+func set_tool_away(tool_id: String, away: bool) -> void:
+	if away and not tool_id in _away:
+		_away.append(tool_id)
+	elif not away:
+		_away.erase(tool_id)
+	EventBus.tools_changed.emit(get_tools())
+	_update_capacity()
+
+
+func is_tool_away(tool_id: String) -> bool:
+	return tool_id in _away
+
 
 func has_tool(tool_id: String) -> bool:
 	return tool_id in _tools
