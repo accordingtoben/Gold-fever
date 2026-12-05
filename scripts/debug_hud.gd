@@ -3,7 +3,8 @@ extends CanvasLayer
 ## EventBus signals, plus debug keys to poke the autoloads:
 ##   F1 = +1 g gold   F2 = +$50   F3 = next day (restores stamina, moves price)
 ##   F4 = new game (fresh world)   F6 = deposit overlay (DepositGrid)
-##   F7 = skip 2 hours   F9 = save   F10 = load
+##   F7 = skip 2 hours   F5 = save   F8 = load
+##   F9 = town tier down   F10 = town tier up
 ## Replace with the real HUD later.
 
 const MESSAGE_SECONDS: float = 2.5
@@ -76,6 +77,7 @@ func _ready() -> void:
 	EventBus.dig_failed.connect(_show_message)
 	EventBus.pan_failed.connect(_show_message)
 	EventBus.dry_wash_failed.connect(_show_message)
+	EventBus.rocker_failed.connect(_show_message)
 	EventBus.dry_wash_started.connect(func(_s: float, _p: Vector2) -> void: _show_message("Winnowing the dirt in your blanket..."))
 	EventBus.panned.connect(_on_panned)
 	EventBus.message.connect(_show_message)
@@ -174,10 +176,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			SaveGame.new_game()
 		KEY_F7:
 			GameState.pass_time(2.0)
-		KEY_F9:
+		KEY_F5:
 			SaveGame.save_game()
-		KEY_F10:
+		KEY_F8:
 			SaveGame.load_game()
+		KEY_F9:
+			TownTier.debug_set_tier(TownTier.current_tier - 1)
+		KEY_F10:
+			TownTier.debug_set_tier(TownTier.current_tier + 1)
 
 
 func _refresh() -> void:
@@ -187,7 +193,7 @@ func _refresh() -> void:
 			roundi(_stamina), roundi(_stamina_max), _buckets, _bucket_capacity, _pan_loads, _concentrates
 		],
 		"Tools: %s" % ", ".join(_tool_names()),
-		"[Space dig  R sample  F classify, Q pan (at water, or blanket away)  T tent  B sluice  E use  C character  Tab map  M mute  Esc menu  |  debug: F1 +1g  F2 +$50  F3 next day  F4 new game  F6 deposits  F7 +2h  F9 save  F10 load]",
+		"[Space dig  R sample  F classify, Q pan (at water, or blanket away)  T tent  B sluice  G rocker  E use  C character  Tab map  M mute  Esc menu  |  debug: F1 +1g  F2 +$50  F3 next day  F4 new game  F6 deposits  F7 +2h  F5 save  F8 load  F9/F10 tier -/+]",
 	]
 	if _message != "":
 		lines.append(_message)

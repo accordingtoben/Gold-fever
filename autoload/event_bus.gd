@@ -139,6 +139,19 @@ signal sluice_ran(loads: int)
 ## Number of concentrate pans carried changed.
 signal concentrates_changed(count: int)
 
+## The rocker (RockerSystem): G sets it up by the river or packs it; E next
+## to it starts the minigame. While working it: a scoop shovelled in, a
+## bucket of water poured, a push to rock it. Finished with the gold caught.
+signal rocker_requested(world_position: Vector2, facing: Vector2)
+signal rocker_placed(cell: Vector2i)
+signal rocker_packed
+signal rocker_failed(reason: String)
+signal rocker_started
+signal rocker_shovelled
+signal rocker_poured
+signal rocker_rocked
+signal rocker_finished(caught: float)
+
 ## Dry washing (DryWashSystem): Q away from water with a blanket. Started
 ## with how long it takes and where; a toss of the blanket; done (gold
 ## kept); or why it couldn't start.

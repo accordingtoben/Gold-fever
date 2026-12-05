@@ -85,6 +85,14 @@
 		"description": "Pitch it anywhere (T) and sleep out in the field (E) instead of walking back to town.",
 		"stats": {}
 	},
+	"rocker": {
+		"name": "Rocker",
+		"kind": "rocker",
+		"tier": 2,
+		"price": 90,
+		"description": "A cradle for the riverbank (G to set up, E to work it). Shovel, rock and bucket water in to wash all your buckets down into one concentrate pan.",
+		"stats": {}
+	},
 	"sluice_box": {
 		"name": "Sluice box",
 		"kind": "sluice",

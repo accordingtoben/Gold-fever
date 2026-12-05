@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from generate_miner import write_png  # noqa: E402
 from generate_tent import inside, tent  # noqa: E402
 from generate_sluice import frame as sluice_frame  # noqa: E402
+from generate_rocker import frame as rocker_frame  # noqa: E402
 
 SIZE = 16
 OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "items")
@@ -133,6 +134,12 @@ def dry_wash_blanket():
         c.set(x, y, rgb(150, 118, 78))  # dirt being winnowed
     c.set(8, 9, rgb(255, 214, 70))  # a speck of gold
     return c.outline()
+
+
+def rocker_icon():
+    c = Canvas()
+    c.px = [row[:] for row in rocker_frame(0.0)]
+    return c
 
 
 def hand_lens():
@@ -323,6 +330,7 @@ ICONS = {
     "wheelbarrow": wheelbarrow,
     "tent": tent_icon,
     "sluice_box": sluice_icon,
+    "rocker": rocker_icon,
     "concentrate": concentrate,
     "gold": gold,
     "paydirt": paydirt,

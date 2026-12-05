@@ -12,6 +12,7 @@
 		{ "id": "buckets", "label": "Buckets", "side": "bottom", "kinds": ["buckets"], "placeholder": "extra_buckets" },
 		{ "id": "barrow", "label": "Barrow", "side": "bottom", "kinds": ["barrow"], "placeholder": "wheelbarrow" },
 		{ "id": "blanket", "label": "Blanket", "side": "bottom", "kinds": ["blanket"], "placeholder": "dry_wash_blanket" },
+		{ "id": "rocker", "label": "Rocker", "side": "bottom", "kinds": ["rocker"], "placeholder": "rocker" },
 		{ "id": "sluice", "label": "Sluice", "side": "bottom", "kinds": ["sluice"], "placeholder": "sluice_box" }
 	],
 	"pack": [

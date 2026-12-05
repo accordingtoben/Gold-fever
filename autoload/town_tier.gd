@@ -173,6 +173,20 @@ func complete_milestone(milestone_id: String) -> void:
 # Advancing
 # ---------------------------------------------------------------------------
 
+## Debug only (F9/F10 in the HUD): jump straight to a tier, ignoring the
+## gates. The store restocks and reprices the next time it opens.
+func debug_set_tier(tier: int) -> void:
+	tier = clampi(tier, 1, get_max_tier())
+	if tier == current_tier:
+		EventBus.message.emit("Town tier is already %d (%s)." % [tier, get_tier_name()])
+		return
+	current_tier = tier
+	tier_changed.emit(current_tier, get_tier_name())
+	_notify_event_bus("tier_changed", [current_tier, get_tier_name()])
+	progress_changed.emit()
+	EventBus.message.emit("Debug: town tier set to %d (%s)." % [current_tier, get_tier_name()])
+
+
 func _after_progress_change() -> void:
 	_check_advance()
 	progress_changed.emit()

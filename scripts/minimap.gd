@@ -2,7 +2,8 @@ extends CanvasLayer
 ## The map in the bottom-right corner. It starts dark: everything within
 ## reveal_radius squares of the miner is uncovered as he walks, and stays
 ## uncovered (it's saved). It shows the land, the river, trees and town, an
-## arrow for the miner, and markers for town, the tent and the sluice box.
+## arrow for the miner, and markers for town, the tent, the sluice box and
+## the rocker.
 ## Press Tab to switch between the small corner map and a big one in the
 ## middle of the screen (with labels). Time keeps running either way.
 ## Sizes and the reveal radius live in res://data/minimap.json.
@@ -35,6 +36,7 @@ var _facing: Vector2 = Vector2.DOWN
 var _town: Vector2 = Vector2.ZERO
 var _tent: Variant = null # Vector2i or null
 var _sluice: Variant = null
+var _rocker: Variant = null
 var _large: bool = false
 
 var _panel: PanelContainer
@@ -54,6 +56,8 @@ func _ready() -> void:
 	EventBus.tent_packed.connect(func() -> void: _set_marker("_tent", null))
 	EventBus.sluice_placed.connect(func(cell: Vector2i) -> void: _set_marker("_sluice", cell))
 	EventBus.sluice_packed.connect(func() -> void: _set_marker("_sluice", null))
+	EventBus.rocker_placed.connect(func(cell: Vector2i) -> void: _set_marker("_rocker", cell))
+	EventBus.rocker_packed.connect(func() -> void: _set_marker("_rocker", null))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -207,6 +211,14 @@ func _draw_markers() -> void:
 		_markers.draw_rect(box, MARKER_OUTLINE, false, 1.0)
 		if _large:
 			_label(font, s + Vector2(0, -r * 1.6), "Sluice", label_size)
+
+	if _rocker != null:
+		var k: Vector2 = (Vector2(_rocker as Vector2i) + Vector2(0.5, 0.5)) * px
+		var cradle := Rect2(k - Vector2(r, r * 0.5), Vector2(r * 2.0, r))
+		_markers.draw_rect(cradle, Color("#c08a50"))
+		_markers.draw_rect(cradle, MARKER_OUTLINE, false, 1.0)
+		if _large:
+			_label(font, k + Vector2(0, r * 2.6), "Rocker", label_size)
 
 	# The miner: an arrow pointing the way he faces.
 	var m: Vector2 = _player_cell_pos * px
