@@ -21,8 +21,8 @@ const TILE_COLORS: Array[Color] = [
 	Color("#d8c48a"), # BANK
 	Color("#3a6ea5"), # WATER
 	Color("#9c8461"), # TOWN (packed dirt)
-	Color("#b8892e"), # ASSAY office
-	Color("#8e3b2f"), # STORE
+	Color("#9c8461"), # ASSAY office (ground under the cabin; BuildingLayer draws it)
+	Color("#9c8461"), # STORE (ground under the cabin)
 	Color("#6b4a2b"), # DUG hole
 ]
 const DUG_TILE: int = 6
@@ -39,7 +39,6 @@ const BUILDINGS: Dictionary = {
 	"store": { "terrain": Terrain.STORE, "offset": Vector2i(4, 0), "label": "GENERAL STORE" },
 }
 const TOWN_SPAWN: Vector2i = Vector2i(3, 3)
-const LABEL_FONT_SIZE: int = 8
 
 var width: int = 0
 var height: int = 0
@@ -81,7 +80,6 @@ func _ready() -> void:
 	_place_town()
 	_place_trees(data)
 	_paint()
-	_add_building_labels()
 	_build_edge_walls()
 	# Deferred so listeners (deposits, player) have connected to EventBus;
 	# their _ready runs after ours.
@@ -285,21 +283,20 @@ func _place_trees(data: Dictionary) -> void:
 				_trees[cell] = true
 
 
-## A name sign above each building.
-func _add_building_labels() -> void:
+## Each building's id, sign text, and the world rectangle its 2x2 squares
+## cover. BuildingLayer draws the cabins (and signs) from this.
+func get_buildings() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
 	var origin: Vector2i = _town_origin()
 	for id: String in BUILDINGS:
 		var top_left: Vector2i = origin + (BUILDINGS[id]["offset"] as Vector2i)
-		var label := Label.new()
-		label.text = str(BUILDINGS[id]["label"])
-		label.add_theme_font_size_override("font_size", LABEL_FONT_SIZE)
-		label.add_theme_color_override("font_outline_color", Color.BLACK)
-		label.add_theme_constant_override("outline_size", 3)
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.size = Vector2(tile_px * 4, LABEL_FONT_SIZE + 4)
-		# Centred over the 2x2 building, just above its top edge.
-		label.position = map_to_local(top_left) + Vector2(tile_px * 0.5 - label.size.x / 2.0, -tile_px * 0.5 - label.size.y)
-		add_child(label)
+		var corner: Vector2 = to_global(map_to_local(top_left)) - Vector2(tile_px, tile_px) / 2.0
+		out.append({
+			"id": id,
+			"label": str(BUILDINGS[id]["label"]),
+			"rect": Rect2(corner, Vector2(tile_px * 2, tile_px * 2)),
+		})
+	return out
 
 
 func _town_origin() -> Vector2i:

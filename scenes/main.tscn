@@ -17,6 +17,7 @@
 [ext_resource type="Script" uid="uid://c5sfbj7lrwemh" path="res://scripts/tree_layer.gd" id="15_jkv2x"]
 [ext_resource type="Script" uid="uid://b6ci1ibvborjb" path="res://scripts/camp_system.gd" id="16_jbj1t"]
 [ext_resource type="Script" uid="uid://cdb7fpchwufuy" path="res://scripts/paper_doll.gd" id="17_muem4"]
+[ext_resource type="Script" uid="uid://dwn3hslsvrwe8" path="res://scripts/building_layer.gd" id="18_dp3eg"]
 
 [node name="Main" type="Node2D" unique_id=1732344502]
 y_sort_enabled = true
@@ -70,3 +71,6 @@ script = ExtResource("16_jbj1t")
 
 [node name="PaperDoll" type="CanvasLayer" parent="." unique_id=7858812]
 script = ExtResource("17_muem4")
+
+[node name="Buildings" type="Node2D" parent="." unique_id=138993825]
+script = ExtResource("18_dp3eg")
