@@ -3,5 +3,12 @@
 	"stamina_fraction": 0.75,
 	"sleep_seconds": 3.5,
 	"zz_interval_seconds": 0.6,
-	"fade_seconds": 1.2
+	"fade_seconds": 1.2,
+	"nap": {
+		"hours": 2.0,
+		"stamina_per_hour": 0.15,
+		"max_fraction": 0.5,
+		"seconds": 2.0,
+		"fade_alpha": 0.7
+	}
 }

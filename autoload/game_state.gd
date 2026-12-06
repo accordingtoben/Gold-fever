@@ -191,6 +191,30 @@ func rest_until_morning(stamina_fraction: float, slept_in: String = "tent") -> v
 	EventBus.stamina_changed.emit(stamina, stamina_max)
 
 
+## How much stamina a nap of `hours` would give back: `per_hour` of your
+## stamina limit for each hour, but never past `max_fraction` of the limit
+## (a nap is no night's sleep). 0 if you're too rested to gain anything.
+func nap_gain(hours: float, per_hour: float, max_fraction: float) -> float:
+	var limit: float = stamina_limit()
+	var room: float = maxf(limit * max_fraction - stamina, 0.0)
+	return minf(limit * per_hour * hours, room)
+
+
+## True if a nap of `hours` would end before you'd pass out.
+func has_time_for_nap(hours: float) -> bool:
+	return time_of_day + hours < float(_time["collapse_hour"])
+
+
+## Naps for `hours` (the same day): the clock moves on and you get
+## nap_gain() back. Returns the stamina gained.
+func nap(hours: float, per_hour: float, max_fraction: float) -> float:
+	var gained: float = nap_gain(hours, per_hour, max_fraction)
+	pass_time(hours)
+	stamina += gained
+	EventBus.stamina_changed.emit(stamina, stamina_max)
+	return gained
+
+
 ## Stayed out past collapse_hour: next morning in town, short on stamina.
 func _collapse() -> void:
 	advance_day("rough")

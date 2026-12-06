@@ -1,0 +1,11 @@
+{
+	"margin": 8,
+	"columns": 6,
+	"icon_scale": 1.5,
+	"slot_gap": 2,
+	"title": "TOOLS",
+	"font_size": 13,
+	"header_color": "#f2c75c",
+	"background": "#00000066",
+	"away_alpha": 0.4
+}

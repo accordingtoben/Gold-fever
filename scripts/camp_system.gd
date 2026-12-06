@@ -2,7 +2,10 @@ extends Node2D
 ## The tent (bought at the general store). Press T to pitch it on the square
 ## in front of you, and T again next to it to pack it up; to move it, pack it
 ## and pitch it somewhere else. Press E next to it to open a small window:
-## sleep until morning, pack up, or leave.
+## sleep until morning, rest for a couple of hours, pack up, or leave.
+## Resting (a nap) works like sleeping but stays the same day: the clock
+## moves on data "nap.hours" and you get back part of your stamina, never
+## more than "nap.max_fraction" of it (a full night gives more).
 ## Sleeping: the miner walks in (Player handles that), the flap closes, Z's
 ## float up for a few seconds, the screen fades to black, a new day starts
 ## with part of your stamina back, and he climbs out in the morning. The
@@ -42,6 +45,9 @@ var _zz_timer: Timer
 var _zz_count: int = 0
 ## Where the player stood before climbing in (fallback exit spot).
 var _player_spot: Vector2
+## The current trip into the tent is a short rest, not a night's sleep.
+var _napping: bool = false
+var _nap_gained: float = 0.0
 
 
 func _ready() -> void:
@@ -211,6 +217,29 @@ func _build_window() -> void:
 	box.add_child(leave)
 	sleep.grab_focus.call_deferred()
 
+	# A nap: a couple of hours, part of your stamina, same day.
+	var nap: Dictionary = _data["nap"]
+	var hours: float = float(nap["hours"])
+	var gain: float = GameState.nap_gain(hours, float(nap["stamina_per_hour"]), float(nap["max_fraction"]))
+	var rest := Button.new()
+	rest.text = "Rest for %d hours (+%d stamina)" % [roundi(hours), roundi(gain)]
+	rest.pressed.connect(_start_nap)
+	box.add_child(rest)
+	box.move_child(rest, sleep.get_index() + 1)
+	var why: String = ""
+	if not GameState.has_time_for_nap(hours):
+		why = "It's too late for a nap. Sleep until morning."
+	elif roundi(gain) <= 0:
+		why = "You're not tired enough for a nap. A rest only gets you back to %d%%." \
+			% roundi(float(nap["max_fraction"]) * 100.0)
+	if why != "":
+		rest.disabled = true
+		rest.tooltip_text = why
+		info.text += "\n" + why
+	else:
+		info.text += "\nA rest of %d hours gets back some stamina, but no more than %d%%." \
+			% [roundi(hours), roundi(float(nap["max_fraction"]) * 100.0)]
+
 
 ## Removes the window; with `release`, gives control back to the player.
 func _close_window(release: bool) -> void:
@@ -225,27 +254,40 @@ func _close_window(release: bool) -> void:
 # --- Sleeping ---
 
 func _start_sleep() -> void:
+	_napping = false
 	_close_window(false) # stay modal: the player is busy until morning
+	EventBus.camp_sleep_started.emit(_door())
+
+
+## A short rest: in and out of the tent the same way, but the same day.
+func _start_nap() -> void:
+	_napping = true
+	_close_window(false)
 	EventBus.camp_sleep_started.emit(_door())
 
 
 func _on_player_in_tent() -> void:
 	if _tent_sprite == null:
 		return
+	var nap: Dictionary = _data["nap"]
 	_tent_sprite.frame = FRAME_CLOSED
 	_zz_count = 0
 	_spawn_z()
 	_zz_timer.start(float(_data["zz_interval_seconds"]))
-	await get_tree().create_timer(float(_data["sleep_seconds"])).timeout
+	await get_tree().create_timer(float(nap["seconds"] if _napping else _data["sleep_seconds"])).timeout
 
 	var fade_seconds: float = float(_data["fade_seconds"])
 	var out := create_tween()
-	out.tween_property(_fade, "color:a", 1.0, fade_seconds)
+	# A nap only dims the screen; a night goes black.
+	out.tween_property(_fade, "color:a", float(nap["fade_alpha"]) if _napping else 1.0, fade_seconds)
 	await out.finished
 	_zz_timer.stop()
 
-	GameState.rest_until_morning(float(_data["stamina_fraction"]))
-	EventBus.rested.emit()
+	if _napping:
+		_nap_gained = GameState.nap(float(nap["hours"]), float(nap["stamina_per_hour"]), float(nap["max_fraction"]))
+	else:
+		GameState.rest_until_morning(float(_data["stamina_fraction"]))
+		EventBus.rested.emit()
 	await get_tree().create_timer(0.6).timeout
 
 	_tent_sprite.frame = FRAME_OPEN
@@ -258,6 +300,11 @@ func _on_player_left_tent() -> void:
 	EventBus.clock_paused.emit(false)
 	EventBus.modal_closed.emit()
 	EventBus.save_requested.emit()
+	if _napping:
+		_napping = false
+		EventBus.message.emit("You rest in your tent for %d hours and get back %d stamina. (Saved.)" \
+			% [roundi(float(_data["nap"]["hours"])), roundi(_nap_gained)])
+		return
 	EventBus.message.emit("You wake in your tent. Day %d, gold at $%.2f/g. (Saved.)" \
 		% [GameState.day, GameState.gold_price])
 

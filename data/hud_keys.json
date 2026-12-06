@@ -1,0 +1,56 @@
+{
+	"top": 122,
+	"left": 8,
+	"font_size": 13,
+	"header_font_size": 13,
+	"key_width": 46,
+	"section_gap": 6,
+	"color": "#ffffff",
+	"header_color": "#f2c75c",
+	"missing_color": "#8a8a8a",
+	"missing_alpha": 0.75,
+	"sections": [
+		{
+			"title": "Keys",
+			"keys": [
+				{ "key": "Space", "label": "dig", "needs": ["shovel"] },
+				{ "key": "R", "label": "soil sample", "needs": ["pan"] },
+				{ "key": "F", "label": "classify", "needs": [] },
+				{ "key": "Q", "label": "pan / dry wash", "needs": ["pan", "blanket"] },
+				{ "key": "E", "label": "use", "needs": [] },
+				{ "key": "C", "label": "character", "needs": [] },
+				{ "key": "Tab", "label": "map", "needs": [] },
+				{ "key": "M", "label": "mute", "needs": [] },
+				{ "key": "Esc", "label": "menu", "needs": [] }
+			]
+		},
+		{
+			"title": "Set up",
+			"keys": [
+				{ "key": "T", "label": "tent", "needs": ["tent"] },
+				{ "key": "B", "label": "sluice", "needs": ["sluice"] },
+				{ "key": "G", "label": "rocker", "needs": ["rocker"] },
+				{ "key": "V", "label": "ditch", "needs": ["ditch"] },
+				{ "key": "L", "label": "long tom", "needs": ["long_tom"] },
+				{ "key": "K", "label": "coyote hole", "needs": ["coyote"] },
+				{ "key": "N", "label": "water wheel", "needs": ["water_wheel"] },
+				{ "key": "X", "label": "arrastra", "needs": ["arrastra"] }
+			]
+		},
+		{
+			"title": "Debug",
+			"columns": 2,
+			"keys": [
+				{ "key": "F1", "label": "+1 g gold", "needs": [] },
+				{ "key": "F2", "label": "+$50", "needs": [] },
+				{ "key": "F3", "label": "next day", "needs": [] },
+				{ "key": "F4", "label": "new game", "needs": [] },
+				{ "key": "F5", "label": "save", "needs": [] },
+				{ "key": "F6", "label": "deposits", "needs": [] },
+				{ "key": "F7", "label": "+2 hours", "needs": [] },
+				{ "key": "F8", "label": "load", "needs": [] },
+				{ "key": "F9/F10", "label": "tier -/+", "needs": [] }
+			]
+		}
+	]
+}
