@@ -1,0 +1,9 @@
+{
+	"file": "user://settings.cfg",
+	"defaults": {
+		"volume": 80,
+		"fullscreen": false,
+		"show_key_help": true,
+		"show_tips": true
+	}
+}

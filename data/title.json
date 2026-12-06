@@ -1,0 +1,38 @@
+{
+	"background": "res://assets/sprites/title/background.png",
+	"logo": "res://assets/sprites/title/logo.png",
+	"art_width": 384,
+	"art_height": 216,
+	"logo_art_scale": 3,
+	"logo_top": 14,
+	"logo_bob_pixels": 4,
+	"logo_bob_seconds": 2.4,
+	"subtitle": "California, 1848. One prospector, one pan, and a river full of promise.",
+	"menu_right_margin": 60,
+	"menu_width": 300,
+	"menu_top_fraction": 0.36,
+	"fade_in_seconds": 1.2,
+	"fade_out_seconds": 0.6,
+	"ambience": { "file": "res://assets/audio/ambience_river.wav", "volume_db": -18.0 },
+	"glints": 18,
+	"glint_seconds": 1.6,
+	"colors": {
+		"text": "#f6e6c2",
+		"gold": "#f2c75c",
+		"panel": "#1c140ff2",
+		"panel_border": "#6b4f2e",
+		"button": "#2a1c14d9",
+		"button_hover": "#4a3220e6",
+		"button_border": "#8a6a3a",
+		"disabled_text": "#8a7a66"
+	},
+	"how_to_play": [
+		"You're a lone prospector in the California gold rush. No partners, no hired hands: just you, your tools, and later your mule and your machines.",
+		"SCOUT: walk the river and look for clues. Black sand on the banks, white quartz and old tailings mean gold is near.",
+		"PROSPECT: take soil samples (R) to see if the ground shows colour.",
+		"DIG AND PAN: dig paydirt (Space), classify it (F), then pan it at the water (Q) to wash out the gold.",
+		"SELL AND UPGRADE: sell gold at the assay office, buy food and better tools at the general store, and chip in to the Town Fund.",
+		"GROW THE TOWN: as the town grows from tent camp to settlement, rockers, ditches, long toms and water wheels take over the hard work for you.",
+		"STAY ALIVE: eat every day (fresh food keeps scurvy away), sleep in a bed or your tent, and get back before midnight or you'll collapse."
+	]
+}

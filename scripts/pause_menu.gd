@@ -6,6 +6,8 @@ extends CanvasLayer
 ##   Load Game     go back to the last save (asks you to click twice)
 ##   New Game      start over on a fresh map (asks you to click twice)
 ##   Sound         mute / unmute (same as M)
+##   Settings      volume, fullscreen, key help, tips (SettingsPanel)
+##   Main Menu     save, then back to the title screen
 ##   Save & Quit   save, then close the game
 ## While a shop window is open, Esc closes the shop instead.
 
@@ -17,6 +19,9 @@ var _shop_open: bool = false
 var _armed: String = ""
 
 var _subtitle: Label
+var _panel: PanelContainer
+var _center: CenterContainer
+var _settings: SettingsPanel
 var _status: Label
 var _buttons: Dictionary = {} # id -> Button
 var _labels: Dictionary = {} # id -> normal button text
@@ -41,6 +46,8 @@ func _exit_tree() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("pause_menu"):
 		return
+	if _settings != null:
+		return # the settings window closes itself
 	if visible:
 		_close()
 	elif not _shop_open:
@@ -62,6 +69,7 @@ func _open() -> void:
 
 
 func _close() -> void:
+	_close_settings()
 	visible = false
 	get_tree().paused = false
 
@@ -88,9 +96,31 @@ func _on_pressed(id: String) -> void:
 			_disarm()
 			EventBus.mute_toggle_requested.emit()
 			_refresh_sound_label()
+		"settings":
+			_disarm()
+			_open_settings()
+		"title":
+			_close()
+			SaveGame.go_to_title()
 		"quit":
 			SaveGame.save_game()
 			get_tree().quit()
+
+
+func _open_settings() -> void:
+	_panel.visible = false
+	_settings = SettingsPanel.new()
+	_settings.closed.connect(func() -> void:
+		_close_settings()
+		(_buttons["settings"] as Button).grab_focus())
+	_center.add_child(_settings)
+
+
+func _close_settings() -> void:
+	if _settings != null:
+		_settings.queue_free()
+		_settings = null
+	_panel.visible = true
 
 
 ## First click arms the button (shows `prompt`), second click confirms.
@@ -122,13 +152,14 @@ func _build_ui() -> void:
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
+	_center = CenterContainer.new()
+	_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_center)
 
-	var panel := PanelContainer.new()
+	_panel = PanelContainer.new()
+	var panel: PanelContainer = _panel
 	panel.custom_minimum_size = Vector2(PANEL_WIDTH, 0)
-	center.add_child(panel)
+	_center.add_child(panel)
 
 	var margin := MarginContainer.new()
 	for side: String in ["left", "right", "top", "bottom"]:
@@ -155,6 +186,8 @@ func _build_ui() -> void:
 		["load", "Load Game"],
 		["new", "New Game"],
 		["sound", "Sound: On"],
+		["settings", "Settings"],
+		["title", "Save & Main Menu"],
 		["quit", "Save & Quit"],
 	]:
 		var id: String = entry[0]

@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Gold Fever"
-run/main_scene="uid://cia67sijxj73e"
+run/main_scene="uid://cdaa1mi64c1dj"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
@@ -22,6 +22,7 @@ Inventory="*uid://dp3ybxd81810e"
 GameState="*uid://4bbsgox844qr"
 TownTier="*res://autoload/town_tier.gd"
 Health="*uid://bkyoly6s8ua3b"
+Settings="*uid://seaskk683gs3"
 SaveGame="*uid://cmqweg3ett1g3"
 
 [display]

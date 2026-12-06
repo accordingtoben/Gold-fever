@@ -34,6 +34,9 @@ func _ready() -> void:
 	_finish_seconds = float(data["finish_seconds"])
 
 	_build_ui()
+	# Hidden (but still keeping track) when "Show tutorial tips" is off.
+	visible = Settings.show_tips()
+	EventBus.settings_changed.connect(func() -> void: visible = Settings.show_tips())
 	_connect_step_signals()
 	_show_current()
 

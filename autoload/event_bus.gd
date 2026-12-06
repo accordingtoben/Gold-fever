@@ -234,4 +234,7 @@ signal player_moved(world_position: Vector2, facing: Vector2)
 ## Mute / unmute all sound (the Esc menu's Sound button).
 signal mute_toggle_requested
 
+## A setting changed in the Settings window (see the Settings autoload).
+signal settings_changed
+
 @warning_ignore_restore("unused_signal")

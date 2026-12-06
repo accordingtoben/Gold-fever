@@ -240,6 +240,9 @@ func _build_key_list() -> void:
 	list.add_theme_constant_override("separation", int(_keys_data["section_gap"]))
 	list.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(list)
+	# Hidden when "Show key help" is off in Settings.
+	list.visible = Settings.show_key_help()
+	EventBus.settings_changed.connect(func() -> void: list.visible = Settings.show_key_help())
 	for section: Dictionary in _keys_data["sections"]:
 		var box := VBoxContainer.new()
 		box.add_theme_constant_override("separation", 0)
