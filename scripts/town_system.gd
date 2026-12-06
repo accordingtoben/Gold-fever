@@ -228,6 +228,10 @@ func _build_store(box: VBoxContainer) -> void:
 		_button(box, "Rest at the boarding house until morning ($%d)" % cost, _rest.bind(cost))
 	else:
 		_button(box, "Sleep in the stable until morning (free)", _rest.bind(0))
+	# Hear the store keeper's introduction again (IntroWindow).
+	_button(box, "Chat with the store keeper", func() -> void:
+		_close()
+		EventBus.intro_requested.emit())
 
 
 ## A row for a kind of food (data/health.json "provisions").

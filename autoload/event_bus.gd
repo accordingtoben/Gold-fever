@@ -237,4 +237,10 @@ signal mute_toggle_requested
 ## A setting changed in the Settings window (see the Settings autoload).
 signal settings_changed
 
+## The store keeper's introduction (IntroWindow): ask for it (the store's
+## "Chat" button), it opened, and one syllable of his talking.
+signal intro_requested
+signal intro_started
+signal intro_talk
+
 @warning_ignore_restore("unused_signal")

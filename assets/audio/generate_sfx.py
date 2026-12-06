@@ -233,6 +233,20 @@ def canvas():
     return gain(mix(*flaps), 0.8)
 
 
+def talk():
+    """One soft syllable of the store keeper's murmur: a low, round blip with
+    a little wobble. Played with random pitch for a babbling voice."""
+    n = int(RATE * 0.075)
+    out = []
+    phase = 0.0
+    for i in range(n):
+        f = 170 + 40 * math.sin(math.pi * i / n) + 6 * math.sin(2 * math.pi * 30 * i / RATE)
+        phase += 2 * math.pi * f / RATE
+        # Triangle plus a quieter second harmonic: a muffled, voice-ish tone.
+        out.append(0.7 * (2 / math.pi) * math.asin(math.sin(phase)) + 0.25 * math.sin(2 * phase))
+    return gain(envelope(lowpass(out, 0.35), 0.012, 1.5), 0.5)
+
+
 def ambience_river(seconds=6.0):
     """Seamless loop: soft brown-ish noise, crossfaded end-to-start."""
     n = int(RATE * seconds)
@@ -261,3 +275,4 @@ if __name__ == "__main__":
     write("swish.wav", swish())
     write("rattle.wav", rattle())
     write("canvas.wav", canvas())  # new sounds go last so the others don't change
+    write("talk.wav", talk())

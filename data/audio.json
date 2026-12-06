@@ -11,6 +11,7 @@
 		"gold": { "file": "gold.wav", "volume_db": -8.0, "pitch_jitter": 0.0 },
 		"coins": { "file": "coins.wav", "volume_db": -6.0, "pitch_jitter": 0.05 },
 		"bell": { "file": "bell.wav", "volume_db": -8.0, "pitch_jitter": 0.0 },
+		"talk": { "file": "talk.wav", "volume_db": -16.0, "pitch_jitter": 0.25 },
 		"morning": { "file": "morning.wav", "volume_db": -8.0, "pitch_jitter": 0.0 },
 		"collapse": { "file": "collapse.wav", "volume_db": -6.0, "pitch_jitter": 0.0 }
 	},
@@ -69,6 +70,8 @@
 		"milestone_completed": "gold",
 		"town_fund_changed": "coins",
 		"rested": "morning",
+		"intro_started": "bell",
+		"intro_talk": "talk",
 		"passed_out": "collapse"
 	},
 	"ambience": { "file": "ambience_river.wav", "volume_db": -24.0 },

@@ -30,6 +30,7 @@
 [ext_resource type="Script" uid="uid://bg3rsucj3tkq6" path="res://scripts/water_wheel_system.gd" id="28_2f3dj"]
 [ext_resource type="Script" uid="uid://blchb4ota8am2" path="res://scripts/arrastra_system.gd" id="29_yq6so"]
 [ext_resource type="Script" uid="uid://obpj06jgajel" path="res://scripts/journal_window.gd" id="30_fv21b"]
+[ext_resource type="Script" uid="uid://35t4yxkr3ryx" path="res://scripts/intro_window.gd" id="31_tel4y"]
 
 [node name="Main" type="Node2D" unique_id=1732344502]
 y_sort_enabled = true
@@ -122,3 +123,6 @@ script = ExtResource("29_yq6so")
 
 [node name="JournalWindow" type="CanvasLayer" parent="." unique_id=907742265]
 script = ExtResource("30_fv21b")
+
+[node name="IntroWindow" type="CanvasLayer" parent="." unique_id=910441927]
+script = ExtResource("31_tel4y")

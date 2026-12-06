@@ -28,6 +28,8 @@ const TITLE_SCENE: String = "res://scenes/title.tscn"
 var _pending: Dictionary = {}
 ## True while a game world is loaded (not on the title screen).
 var _in_world: bool = false
+## True from New Game until the intro has taken it (take_fresh_start).
+var _fresh_start: bool = false
 
 
 func _ready() -> void:
@@ -91,6 +93,7 @@ func load_game() -> void:
 		return
 	_pending = data
 	_in_world = false # until the loaded world is ready
+	_fresh_start = false
 	get_tree().change_scene_to_file.call_deferred(MAIN_SCENE)
 
 
@@ -99,8 +102,17 @@ func load_game() -> void:
 func new_game() -> void:
 	_pending = {}
 	_in_world = false
+	_fresh_start = true
 	GameState.new_game()
 	get_tree().change_scene_to_file.call_deferred(MAIN_SCENE)
+
+
+## True once, right after New Game (not after a load): the store keeper's
+## introduction uses this to greet a brand-new prospector.
+func take_fresh_start() -> bool:
+	var fresh: bool = _fresh_start
+	_fresh_start = false
+	return fresh
 
 
 ## Saves (if you're in a game) and goes back to the title screen.

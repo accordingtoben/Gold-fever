@@ -1,0 +1,25 @@
+{
+	"name": "Cornelius P. Markup",
+	"title": "Proprietor, General Store",
+	"portrait": "res://assets/sprites/storekeeper.png",
+	"portrait_frames": 6,
+	"portrait_scale": 3,
+	"chars_per_second": 48,
+	"mouth_seconds": 0.09,
+	"comma_pause": 0.18,
+	"stop_pause": 0.35,
+	"talk_every_chars": 3,
+	"blink_every": [2.0, 5.0],
+	"blink_seconds": 0.13,
+	"panel_width": 860,
+	"pages": [
+		"Well, howdy! Another one with the gold fever, I see. Cornelius P. Markup, proprietor of the finest general store in this whole {tier}. Also the only one. Folks just call me Markup. Can't imagine why.",
+		"So you came west for gold like everybody else, and you came alone. Smart. Out here a partner's just somebody to split your poke with. All you've got is that tin pan, a shovel and ${money}. That's plenty to start.",
+		"Gold's heavy, so it settles where the river slows down. Walk the banks and look for clues: black sand, white quartz, heaps of old tailings. Then take a soil sample (R) and see if the ground shows colour.",
+		"Found a likely spot? Dig paydirt (Space), classify it down (F), then pan it at the water's edge (Q). Tip the pan gently, mind. Tip it too far and your gold goes downstream with the gravel.",
+		"Take your gold to the assay office next door. They pay the going rate, and it changes every day. Then come spend it here on food and better tools. My prices are steep, I'll grant you. Every nail in this camp comes up the trail on a mule.",
+		"Look after yourself. Eat every morning, and buy potatoes and onions now and then, or the scurvy will have your teeth. Sleep in a bed, the stable or a tent of your own. And get under cover by midnight, or you'll drop where you stand.",
+		"Now here's the real opportunity. Help this {tier} grow, and everything gets better: cheaper goods, better tools, and machines that do the back-breaking work for you. To become a {next_tier}, the town needs three things:\n  - ${gold_need} worth of gold sold at the assay office\n  - ${fund_need} in the Town Fund, for the {fund_project}\n  - and for you to {milestone}.",
+		"Keep at it and this little camp could grow all the way to a {last_tier}, with you the richest prospector in these hills. The assay office keeps a tally of how the town's coming along, and your journal (J) keeps track of your days. Now off you go! That gold won't dig itself. Well... not until you can afford a water wheel."
+	]
+}
