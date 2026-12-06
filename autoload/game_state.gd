@@ -59,6 +59,7 @@ func new_game() -> void:
 	Inventory.new_game(data)
 	TownTier.new_game()
 	Health.new_game()
+	Journal.new_game()
 	_announce_all()
 	EventBus.new_game_started.emit()
 
@@ -174,6 +175,7 @@ func pass_time(hours: float) -> void:
 ## "tent", "stable", "rough", or "" for the debug key), stamina restored
 ## as far as your health allows, and the gold price moves.
 func advance_day(slept_in: String = "") -> void:
+	Journal.end_day(slept_in)
 	day += 1
 	time_of_day = float(_time["day_start_hour"])
 	Health.new_day(slept_in)

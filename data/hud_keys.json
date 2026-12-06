@@ -19,6 +19,7 @@
 				{ "key": "Q", "label": "pan / dry wash", "needs": ["pan", "blanket"] },
 				{ "key": "E", "label": "use", "needs": [] },
 				{ "key": "C", "label": "character", "needs": [] },
+				{ "key": "J", "label": "journal", "needs": [] },
 				{ "key": "Tab", "label": "map", "needs": [] },
 				{ "key": "M", "label": "mute", "needs": [] },
 				{ "key": "Esc", "label": "menu", "needs": [] }

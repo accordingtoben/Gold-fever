@@ -297,7 +297,7 @@ func load_state(data: Dictionary) -> void:
 ## Tab big map,
 ## E interact (shops, tent),
 ## Space tilts the pan in the minigame, H skips the tutorial, M mutes sound,
-## C opens the character screen, Esc opens the pause menu.
+## C opens the character screen, J the journal, Esc opens the pause menu.
 func _ensure_input_actions() -> void:
 	var bindings: Dictionary = {
 		"move_left": [KEY_A, KEY_LEFT],
@@ -311,6 +311,7 @@ func _ensure_input_actions() -> void:
 		"sample": [KEY_R],
 		"classify": [KEY_F],
 		"character": [KEY_C],
+		"journal": [KEY_J],
 		"tent": [KEY_T],
 		"sluice": [KEY_B],
 		"rocker": [KEY_G],

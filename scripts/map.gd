@@ -328,6 +328,12 @@ func get_buildings() -> Array[Dictionary]:
 	return out
 
 
+## The square in the middle of town (the journal measures directions from
+## here).
+func town_center_cell() -> Vector2i:
+	return _town_origin() + Vector2i(TOWN_SIZE / 2, TOWN_SIZE / 2)
+
+
 func _town_origin() -> Vector2i:
 	return Vector2i(TOWN_X, int(height / 2.0) - int(TOWN_SIZE / 2.0))
 

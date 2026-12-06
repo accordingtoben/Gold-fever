@@ -1,0 +1,64 @@
+{
+	"max_entries_per_day": 40,
+	"yards_per_square": 10,
+	"ignore_jump_pixels": 96,
+	"notable_sample_rank": 3,
+	"sections": [
+		{
+			"title": "Gold",
+			"rows": [
+				{ "key": "gold_found", "label": "Gold found", "format": "grams", "always": true },
+				{ "key": "gold_panned", "label": "  from panning", "format": "grams" },
+				{ "key": "gold_dry_washed", "label": "  from dry washing", "format": "grams" },
+				{ "key": "best_pan", "label": "Best single pan", "format": "grams" },
+				{ "key": "gold_sold", "label": "Gold sold", "format": "grams" },
+				{ "key": "money_earned", "label": "Money earned", "format": "money" },
+				{ "key": "money_spent", "label": "Money spent", "format": "money" },
+				{ "key": "town_fund", "label": "Given to the Town Fund", "format": "money" }
+			]
+		},
+		{
+			"title": "Prospecting",
+			"rows": [
+				{ "key": "samples", "label": "Spots tested", "format": "int", "always": true },
+				{ "key": "best_sample", "label": "Best sample", "format": "sample" },
+				{ "key": "clues", "label": "Clues spotted", "format": "int" }
+			]
+		},
+		{
+			"title": "Digging",
+			"rows": [
+				{ "key": "buckets_dug", "label": "Buckets dug", "format": "int", "always": true },
+				{ "key": "coyote_buckets", "label": "Buckets from coyote holes", "format": "int" },
+				{ "key": "ore_dug", "label": "Sacks of quartz ore", "format": "int" },
+				{ "key": "ditch_squares", "label": "Ditch squares dug", "format": "int" }
+			]
+		},
+		{
+			"title": "Washing",
+			"rows": [
+				{ "key": "buckets_classified", "label": "Buckets classified", "format": "int" },
+				{ "key": "pans", "label": "Pans washed", "format": "int" },
+				{ "key": "dry_washes", "label": "Blankets winnowed", "format": "int" },
+				{ "key": "rocker_runs", "label": "Rocker loads", "format": "int" },
+				{ "key": "sluice_loads", "label": "Sluice loads", "format": "int" },
+				{ "key": "long_tom_buckets", "label": "Buckets through the long tom", "format": "int" },
+				{ "key": "water_wheel_buckets", "label": "Buckets in the water wheel rig", "format": "int" },
+				{ "key": "arrastra_sacks", "label": "Sacks in the arrastra", "format": "int" }
+			]
+		},
+		{
+			"title": "On the trail",
+			"rows": [
+				{ "key": "yards_walked", "label": "Distance walked", "format": "distance" }
+			]
+		}
+	],
+	"slept": {
+		"bed": "Slept in a bed at the boarding house.",
+		"stable": "Slept in the stable.",
+		"tent": "Slept in your tent.",
+		"rough": "Collapsed from exhaustion and woke up in town.",
+		"": "The day passed."
+	}
+}
