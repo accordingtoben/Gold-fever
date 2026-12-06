@@ -8,5 +8,16 @@
 	"safe_line_wobble": 0.12,
 	"ambient_loss_per_second": 0.01,
 	"spill_loss_per_second": 1.5,
-	"result_seconds": 2.0
+	"result_seconds": 2.5,
+	"pan_sprites": [
+		{ "tool": "riffled_pan", "sprite": "res://assets/sprites/panning/riffled_pan.png" },
+		{ "tool": "steel_pan", "sprite": "res://assets/sprites/panning/steel_pan.png" },
+		{ "tool": "tin_pan", "sprite": "res://assets/sprites/panning/tin_pan.png" }
+	],
+	"ratings": [
+		{ "min": 0.95, "text": "A clean pan!" },
+		{ "min": 0.8, "text": "Nicely done." },
+		{ "min": 0.5, "text": "Some gold washed away." },
+		{ "min": 0.0, "text": "Most of the gold went downstream." }
+	]
 }

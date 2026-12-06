@@ -1,6 +1,8 @@
 class_name PanningMinigame
 extends Control
-## The panning minigame, drawn entirely in code. Created by PanningSystem.
+## The panning minigame. Created by PanningSystem. This script holds the
+## rules and the frame around the picture; PanScene draws the pixel-art
+## close-up of the pan over the stream.
 ##
 ## Hold the tilt key (Space) to tip the pan: the further it tips, the faster
 ## gravel washes out. But tip past the wobbling "safe line" and gold spills
@@ -11,21 +13,14 @@ extends Control
 
 signal finished(recovered_fraction: float)
 
-const PANEL_SIZE: Vector2 = Vector2(440, 300)
-const PAN_RADIUS: float = 100.0
-const METER_SIZE: Vector2 = Vector2(28, 200)
-const GRAVEL_PIECES: int = 80
-const GOLD_FLECKS: int = 14
-const FONT_SIZE: int = 16
-
-const COLOR_PANEL: Color = Color(0.08, 0.1, 0.14, 0.92)
-const COLOR_PAN_RIM: Color = Color("#4a4a4f")
-const COLOR_PAN: Color = Color("#7c7c84")
-const COLOR_WATER: Color = Color(0.35, 0.55, 0.8, 0.35)
-const COLOR_GRAVEL: Color = Color("#5e5146")
-const COLOR_GOLD: Color = Color("#ffd23f")
-const COLOR_SAFE: Color = Color("#5fbf5f")
-const COLOR_SPILL: Color = Color("#e04a3a")
+## The pixel-art picture is drawn this many times smaller, then scaled up.
+const PIXEL_SCALE: int = 3
+const WOOD: Color = Color("#2a1c14")
+const WOOD_BORDER: Color = Color("#8a6a3a")
+const TEXT: Color = Color("#f6e6c2")
+const GOLD_TEXT: Color = Color("#f2c75c")
+const WARN: Color = Color("#ff7a5c")
+const HINT: Color = Color("#c8b48c")
 
 var _tilt_speed: float = 0.0
 var _level_speed: float = 0.0
@@ -46,8 +41,17 @@ var _done: bool = false
 var _result_timer: float = 0.0
 var _was_tilting: bool = false
 
-var _gravel_spots: PackedVector2Array = PackedVector2Array()
-var _gold_spots: PackedVector2Array = PackedVector2Array()
+## How long the pan has sat level (for the "tip it" hint).
+var _idle: float = 0.0
+var _pan_texture: Texture2D
+var _ratings: Array = []
+
+var _scene: PanScene
+var _status: Label
+var _gravel_label: Label
+var _result: VBoxContainer
+var _result_grams: Label
+var _result_note: Label
 
 
 ## Call before adding to the tree. `bucket_grams` is only used to show the
@@ -63,6 +67,10 @@ func setup(data: Dictionary, bucket_grams: float) -> void:
 	_result_seconds = float(data["result_seconds"])
 	_bucket_grams = bucket_grams
 	_gravel = float(data.get("start_gravel", 1.0)) # sluice concentrate starts low
+	_ratings = data.get("ratings", [])
+	var sprite: String = str(data.get("pan_sprite", ""))
+	if sprite != "" and ResourceLoader.exists(sprite):
+		_pan_texture = load(sprite)
 
 
 func _ready() -> void:
@@ -73,8 +81,10 @@ func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	_time = rng.randf() * 10.0 # so the wobble doesn't start the same every pan
-	_gravel_spots = _scatter(rng, GRAVEL_PIECES, PAN_RADIUS - 16.0)
-	_gold_spots = _scatter(rng, GOLD_FLECKS, PAN_RADIUS * 0.45) # gold sinks to the middle
+	_safe_line = _safe_base
+	_build()
+	_sync_scene()
+	_update_labels(false)
 
 
 func _process(delta: float) -> void:
@@ -101,60 +111,137 @@ func _process(delta: float) -> void:
 	var spill: float = maxf(_tilt - _safe_line, 0.0)
 	_gold = maxf(_gold - (_ambient_loss + _spill_loss * spill) * delta, 0.0)
 
+	_idle = 0.0 if _tilt > 0.05 else _idle + delta
+	_update_labels(spill > 0.0)
 	if _gravel <= 0.0:
 		_done = true
 		_result_timer = _result_seconds
-	queue_redraw()
+		_show_result()
+	_sync_scene()
 
 
-func _draw() -> void:
-	var font: Font = ThemeDB.fallback_font
-	var center: Vector2 = size / 2.0
-	var panel := Rect2(center - PANEL_SIZE / 2.0, PANEL_SIZE)
-	draw_rect(panel, COLOR_PANEL)
+# --- Looks ---
 
-	if _done:
-		var kept: int = roundi(_gold * 100.0)
-		_text(font, center + Vector2(0, -12), "You recover %.2f g of gold" % (_bucket_grams * _gold), COLOR_GOLD)
-		_text(font, center + Vector2(0, 16), "(kept %d%% of the gold in the pan)" % kept, Color.WHITE)
-		return
+## A dark wooden frame: a title, the pixel-art scene (with the result
+## laid over it at the end), and a line of hints and gravel left below.
+func _build() -> void:
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.5)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(dim)
+	var center := CenterContainer.new()
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
 
-	_text(font, panel.position + Vector2(PANEL_SIZE.x / 2.0, 26), "Hold SPACE to tilt the pan and wash out the gravel.", Color.WHITE)
-	_text(font, panel.position + Vector2(PANEL_SIZE.x / 2.0, 46), "Tip past the line and gold spills!", COLOR_SPILL)
+	var frame := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = WOOD
+	style.border_color = WOOD_BORDER
+	style.set_border_width_all(3)
+	style.set_corner_radius_all(4)
+	style.set_content_margin_all(10)
+	frame.add_theme_stylebox_override("panel", style)
+	center.add_child(frame)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	frame.add_child(box)
 
-	# The pan, squashed and turned a little as it tilts.
-	var pan_center: Vector2 = center + Vector2(-50, 20)
-	draw_set_transform(pan_center, -_tilt * 0.35, Vector2(1.0, 1.0 - _tilt * 0.35))
-	draw_circle(Vector2.ZERO, PAN_RADIUS, COLOR_PAN_RIM)
-	draw_circle(Vector2.ZERO, PAN_RADIUS - 8.0, COLOR_PAN)
-	for i: int in ceili(_gold * GOLD_FLECKS):
-		draw_circle(_gold_spots[i], 2.5, COLOR_GOLD)
-	for i: int in ceili(_gravel * GRAVEL_PIECES):
-		draw_circle(_gravel_spots[i], 4.0, COLOR_GRAVEL)
-	draw_circle(Vector2.ZERO, PAN_RADIUS - 8.0, COLOR_WATER)
-	draw_set_transform(Vector2.ZERO)
+	var title: Label = _label(box, "PANNING", 22, GOLD_TEXT)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var help: Label = _label(box, "Hold SPACE to tip the pan and wash out the gravel. Keep the gauge below the brass line, or gold spills over the rim!", 14, TEXT)
+	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	help.custom_minimum_size.x = PanScene.ART_SIZE.x * PIXEL_SCALE
 
-	# Tilt meter: fill shows tilt; red zone is above the (moving) safe line.
-	var meter := Rect2(center + Vector2(130, -METER_SIZE.y / 2.0 + 20), METER_SIZE)
-	draw_rect(meter, Color(0, 0, 0, 0.6))
-	var safe_y: float = meter.end.y - _safe_line * METER_SIZE.y
-	draw_rect(Rect2(meter.position, Vector2(METER_SIZE.x, safe_y - meter.position.y)), Color(COLOR_SPILL, 0.3))
-	var fill_h: float = _tilt * METER_SIZE.y
-	var fill_color: Color = COLOR_SPILL if _tilt > _safe_line else COLOR_SAFE
-	draw_rect(Rect2(meter.position.x, meter.end.y - fill_h, METER_SIZE.x, fill_h), fill_color)
-	draw_line(Vector2(meter.position.x - 6, safe_y), Vector2(meter.end.x + 6, safe_y), Color.WHITE, 2.0)
-	draw_rect(meter, Color.WHITE, false, 1.0)
+	# The picture: drawn small in a SubViewport and scaled up with crisp pixels.
+	var holder := Control.new()
+	holder.custom_minimum_size = PanScene.ART_SIZE * PIXEL_SCALE
+	box.add_child(holder)
+	var view_box := SubViewportContainer.new()
+	view_box.stretch = true
+	view_box.stretch_shrink = PIXEL_SCALE
+	view_box.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	view_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	view_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(view_box)
+	var view := SubViewport.new()
+	view.size = Vector2i(PanScene.ART_SIZE)
+	view.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	view.snap_2d_transforms_to_pixel = true
+	view_box.add_child(view)
+	_scene = PanScene.new()
+	_scene.pan_texture = _pan_texture
+	view.add_child(_scene)
 
-	_text(font, Vector2(center.x, panel.end.y - 16), "Gravel left: %d%%" % ceili(_gravel * 100.0), Color.WHITE)
+	# The result, over the picture once the gravel is gone.
+	_result = VBoxContainer.new()
+	_result.visible = false
+	_result.alignment = BoxContainer.ALIGNMENT_END
+	_result.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_result.offset_bottom = -14
+	holder.add_child(_result)
+	_result_grams = _label(_result, "", 26, GOLD_TEXT)
+	_result_note = _label(_result, "", 16, TEXT)
+	for label: Label in [_result_grams, _result_note]:
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.add_theme_color_override("font_outline_color", Color(0.1, 0.06, 0.04))
+		label.add_theme_constant_override("outline_size", 8)
+
+	var footer := HBoxContainer.new()
+	box.add_child(footer)
+	_status = _label(footer, "", 15, HINT)
+	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_gravel_label = _label(footer, "", 15, TEXT)
 
 
-func _text(font: Font, at: Vector2, text: String, color: Color) -> void:
-	var w: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
-	draw_string(font, at - Vector2(w / 2.0, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, color)
+## Hands the numbers to the picture.
+func _sync_scene() -> void:
+	_scene.tilt = _tilt
+	_scene.gravel = _gravel
+	_scene.gold = _gold
+	_scene.safe_line = _safe_line
+	_scene.done = _done
 
 
-func _scatter(rng: RandomNumberGenerator, count: int, radius: float) -> PackedVector2Array:
-	var spots := PackedVector2Array()
-	for i: int in count:
-		spots.append(Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * radius)
-	return spots
+## The hint under the picture follows what you're doing.
+func _update_labels(spilling: bool) -> void:
+	_gravel_label.text = "Gravel left: %d%%" % ceili(_gravel * 100.0)
+	_status.remove_theme_color_override("font_color")
+	if spilling:
+		_status.text = "Too steep! Gold is going over the rim!"
+		_status.add_theme_color_override("font_color", WARN)
+	elif _idle > 1.5:
+		_status.text = "Tip the pan (SPACE): fine gold floats off while you wait."
+		_status.add_theme_color_override("font_color", HINT)
+	elif _tilt > 0.05:
+		_status.text = "Washing the gravel out..."
+		_status.add_theme_color_override("font_color", TEXT)
+	else:
+		_status.text = "Swirl and tip, a little at a time."
+		_status.add_theme_color_override("font_color", HINT)
+
+
+func _show_result() -> void:
+	_result.visible = true
+	_result_grams.text = "%.2f g of gold" % (_bucket_grams * _gold)
+	var note: String = ""
+	for rating: Variant in _ratings:
+		if _gold >= float(rating["min"]):
+			note = str(rating["text"])
+			break
+	_result_note.text = "Kept %d%% of the gold in the pan.  %s" % [roundi(_gold * 100.0), note]
+	_status.text = "Panned out!"
+	_status.add_theme_color_override("font_color", GOLD_TEXT)
+	_gravel_label.text = "Gravel left: 0%"
+
+
+func _label(parent: Control, text: String, font_size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(label)
+	return label

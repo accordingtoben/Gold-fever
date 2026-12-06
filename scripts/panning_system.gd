@@ -79,6 +79,11 @@ func _on_minigame_finished(recovered_fraction: float) -> void:
 ## panning.json numbers adjusted by the owned pan's stats.
 func _with_tool_stats(tools: Array[String]) -> Dictionary:
 	var d: Dictionary = _data.duplicate()
+	# The picture of the best pan you own (first in "pan_sprites" order).
+	for entry: Variant in _data.get("pan_sprites", []):
+		if Inventory.has_tool(str(entry["tool"])):
+			d["pan_sprite"] = str(entry["sprite"])
+			break
 	d["safe_line_base"] = float(d["safe_line_base"]) + ToolCatalog.bonus(tools, "safe_line_bonus")
 	d["spill_loss_per_second"] = float(d["spill_loss_per_second"]) * ToolCatalog.multiplier(tools, "spill_loss_multiplier")
 	d["ambient_loss_per_second"] = float(d["ambient_loss_per_second"]) * ToolCatalog.multiplier(tools, "ambient_loss_multiplier")
